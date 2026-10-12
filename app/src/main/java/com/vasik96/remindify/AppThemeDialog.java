@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class AppThemeDialog {
-
+//test
     public static final String PREF_THEME_KEY = "selected_theme";
     static final String SYSTEM_DEFAULT = "system_default";
     static final String DARK_THEME = "dark";
