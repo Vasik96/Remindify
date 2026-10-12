@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context=".ui.settings.SettingsFragment">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:liftOnScroll="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            style="@style/Reminder.Text.AppBar"
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="@string/title_settings" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/language_setting"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/language_setting"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/language_icon"
+        android:drawableEnd="@drawable/open_in_new_icon"
+        app:layout_constraintTop_toBottomOf="@id/app_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp" />
+
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/app_theme"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/app_theme"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_paint"
+        android:drawableEnd="@drawable/arrow_forward"
+        app:layout_constraintTop_toBottomOf="@id/language_setting"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/notes_auth_switch"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/notes_auth_setting"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_lock"
+        android:drawableEnd="@drawable/arrow_forward"
+        app:layout_constraintTop_toBottomOf="@id/app_theme"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:visibility="gone"
+        android:id="@+id/print_json"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="print json"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/dark_mode"
+        android:drawableEnd="@drawable/arrow_forward"
+        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+
+
+
+
+
+
+    <!-- next 2 is considered as 1 setting -->
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/slider_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:layout_marginStart="16dp"
+        android:text="@string/settings_slider_widget_transparency"
+        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/wt_slider"
+        android:padding="12dp"
+        android:valueFrom="0.0"
+        android:valueTo="1.0"
+        android:value="1.0"
+        android:stepSize="0.05"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        />
+
+
+
+
+
+    <com.google.android.material.divider.MaterialDivider
+        android:id="@+id/divider1"
+        android:padding="4dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/wt_slider"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        />
+
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/divider1_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="12dp"
+        android:gravity="start"
+        android:text="@string/settings_bk_restore"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider1" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/export_file"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/export_btn"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_backup"
+        android:drawableEnd="@drawable/open_in_new_icon"
+        app:layout_constraintTop_toBottomOf="@id/divider1_text"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/import_file"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/import_btn"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_arrow_down"
+        android:drawableEnd="@drawable/open_in_new_icon"
+        app:layout_constraintTop_toBottomOf="@id/export_file"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/load_from_drive"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:elevation="0dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackground"
+        android:text="@string/load_from_drive"
+        android:textColor="?android:attr/textColorPrimaryDisableOnly"
+        android:textSize="16sp"
+        android:gravity="start|center"
+        android:textAllCaps="false"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_clouddownload"
+        android:drawableEnd="@drawable/arrow_forward"
+        app:layout_constraintTop_toBottomOf="@id/import_file"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="2dp" />
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

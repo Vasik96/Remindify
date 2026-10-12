@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_gravity="center">
+
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/sync_progress_indicator"
+            style="@style/Widget.Material3Expressive.CircularProgressIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indeterminateAnimationTypeCircular="retreat"
+            app:indicatorSize="64dp"
+            app:trackThickness="7dp"
+            app:waveAmplitude="1.6dp"
+            app:waveSpeed="1.5dp"
+            app:wavelength="10dp" />
+
+
+        <ImageView
+            android:id="@+id/sync_status_icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:alpha="0"
+            android:scaleX="0.4"
+            android:scaleY="0.4"
+            android:visibility="gone"
+            app:tint="?attr/colorPrimary" />
+
+    </FrameLayout>
+
+
+    <TextView
+        android:id="@+id/sync_status_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/syncing_with_google_drive"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+
+    <TextView
+        android:id="@+id/sync_error_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_close_sync_dialog"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@android:string/ok"
+        android:visibility="gone" />
+
+</LinearLayout>

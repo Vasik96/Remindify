@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "595398907445",
+    "project_id": "reminderapp-510715",
+    "storage_bucket": "reminderapp-510715.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:595398907445:android:7d4951934cc0beb503037c",
+        "android_client_info": {
+          "package_name": "com.vasik96.remindify"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "595398907445-3klied5mbhf98c0obcr2tll4l3gkbcjk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDosd0wsawKRaJd6tfyHpEfg6eG9JLWtA0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "595398907445-3klied5mbhf98c0obcr2tll4l3gkbcjk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

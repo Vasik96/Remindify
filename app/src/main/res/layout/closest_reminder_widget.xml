@@ -1,0 +1,105 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Reminder.AppWidget.Container"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:background="@drawable/app_widget_background"
+    android:clipToOutline="true"
+    android:clickable="true"
+    android:focusable="true"
+    android:theme="@style/Theme.Reminder.AppWidgetContainerParent">
+
+    <!-- Header / Title (Pinned to Top) -->
+    <TextView
+        android:id="@+id/appwidget_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:gravity="center_vertical"
+        android:text="@string/closest_reminder"
+        android:textColor="?attr/colorOnSurface"
+        android:layout_marginTop="5dp"
+        android:drawableStart="@drawable/app_icon"
+        android:drawableTint="?attr/colorOnSurface"
+        android:drawablePadding="12dp"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:ellipsize="end"
+        android:maxLines="1" />
+
+    <!-- Divider (Below Header) -->
+    <TextView
+        android:id="@+id/divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@id/appwidget_label"
+        android:layout_marginTop="14dp"
+        android:background="@color/divider_color" />
+
+    <!-- Centered Content Container -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/divider"
+        android:gravity="center_vertical">
+
+        <!-- Name -->
+        <TextView
+            android:id="@+id/appwidget_reminder_name"
+            android:padding="2dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:drawableStart="@drawable/ic_event"
+            android:drawableTint="?attr/colorOnSurfaceVariant"
+            android:drawablePadding="14dp"
+            android:gravity="center_vertical"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:text="@string/appwidget_text"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:ellipsize="end"
+            android:maxLines="1" />
+
+        <!-- Date -->
+        <TextView
+            android:id="@+id/appwidget_reminder_date"
+            android:padding="2dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/appwidget_reminder_name"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="14dp"
+            android:drawableStart="@drawable/ic_calendar"
+            android:drawableTint="?attr/colorOnSurfaceVariant"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:drawablePadding="14dp"
+            android:gravity="center_vertical"
+            android:text="@string/appwidget_text"
+            android:textSize="14sp" />
+
+        <!-- Time -->
+        <TextView
+            android:id="@+id/appwidget_reminder_time"
+            android:padding="2dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/appwidget_reminder_date"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="14dp"
+            android:drawableStart="@drawable/ic_time"
+            android:drawableTint="?attr/colorOnSurfaceVariant"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:drawablePadding="14dp"
+            android:gravity="center_vertical"
+            android:text="@string/appwidget_text"
+            android:textSize="14sp" />
+
+    </RelativeLayout>
+
+</RelativeLayout>

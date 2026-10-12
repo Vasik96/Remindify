@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    Having themes.xml for night-v31 because of the priority order of the resource qualifiers.
+    -->
+
+    <!--
+   fallback theme
+   -->
+    <style name="Theme.Reminder.AppWidgetContainerParent" parent="Theme.Material3Expressive.DynamicColors.DayNight">
+        <item name="appWidgetRadius">@android:dimen/system_app_widget_background_radius</item>
+        <item name="appWidgetInnerRadius">@android:dimen/system_app_widget_inner_radius</item>
+    </style>
+
+
+
+
+    <style name="Theme.Reminder.Widget.Light"
+        parent="Theme.Material3Expressive.DynamicColors.Light">
+        <item name="appWidgetRadius">@android:dimen/system_app_widget_background_radius</item>
+        <item name="appWidgetInnerRadius">@android:dimen/system_app_widget_inner_radius</item>
+        <item name="appWidgetPadding">16dp</item>
+        <item name="android:textColorSecondary">@color/material_dynamic_neutral10</item>
+    </style>
+
+    <style name="Theme.Reminder.Widget.Dark"
+        parent="Theme.Material3Expressive.DynamicColors.Dark">
+        <item name="appWidgetRadius">@android:dimen/system_app_widget_background_radius</item>
+        <item name="appWidgetInnerRadius">@android:dimen/system_app_widget_inner_radius</item>
+        <item name="appWidgetPadding">16dp</item>
+        <item name="android:textColorSecondary">@color/material_dynamic_neutral90</item>
+    </style>
+
+
+
+</resources>
