@@ -8,6 +8,7 @@ public class ReminderApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.vasik96.remindify.ui.notes.NotesLock.install(this);
         Context context = getApplicationContext();
 
 

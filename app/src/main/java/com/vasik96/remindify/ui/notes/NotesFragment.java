@@ -96,7 +96,11 @@ public class NotesFragment extends Fragment {
         if (text_input_layout != null) text_input_layout.setError(null);
         if (text_field != null) text_field.setText("");
 
-        if (NotesConfig.is_auth_needed(context)) {
+        if (NotesConfig.is_auth_needed(context) && NotesLock.isUnlocked()) {
+            // already unlocked during this app session
+            loadFileAndSetText();
+            requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else if (NotesConfig.is_auth_needed(context)) {
             binding.getRoot().post(() -> {
                 if (!isAdded() || getView() == null || binding == null) return;
 
@@ -105,6 +109,7 @@ public class NotesFragment extends Fragment {
                     public boolean onAuthenticationSucceeded() {
                         if (!isAdded() || getView() == null || binding == null) return false;
 
+                        NotesLock.markUnlocked();
                         loadFileAndSetText();
 
                         requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
