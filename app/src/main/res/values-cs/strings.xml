@@ -132,4 +132,49 @@
     <string name="widget_header">Nejbližší</string>
     <string name="widget_no_reminders">Žádné nadcházející připomínky</string>
     <string name="sign_in_google_first">Nejdřív se přihlaste účtem Google</string>
+    <string name="repeat_section">Opakování</string>
+    <string name="date_label">Datum</string>
+    <string name="time_label">Čas</string>
+    <string name="pick_date">Vyberte datum</string>
+    <string name="pick_time">Vyberte čas</string>
+    <string name="txt_every_2_weeks">Každé 2 týdny</string>
+    <string name="txt_every_6_months">Každých 6 měsíců</string>
+    <string name="txt_custom">Vlastní</string>
+    <string name="interval_hint">Každých</string>
+    <string name="unit_hours">Hodiny</string>
+    <string name="unit_days">Dny</string>
+    <string name="unit_weeks">Týdny</string>
+    <string name="unit_months">Měsíce</string>
+    <string name="unit_years">Roky</string>
+    <string name="save_txt">Uložit</string>
+    <plurals name="repeat_every_hours">
+        <item quantity="one">Každou hodinu</item>
+        <item quantity="few">Každé %d hodiny</item>
+        <item quantity="many">Každých %d hodin</item>
+        <item quantity="other">Každých %d hodin</item>
+    </plurals>
+    <plurals name="repeat_every_days">
+        <item quantity="one">Každý den</item>
+        <item quantity="few">Každé %d dny</item>
+        <item quantity="many">Každých %d dní</item>
+        <item quantity="other">Každých %d dní</item>
+    </plurals>
+    <plurals name="repeat_every_weeks">
+        <item quantity="one">Každý týden</item>
+        <item quantity="few">Každé %d týdny</item>
+        <item quantity="many">Každých %d týdnů</item>
+        <item quantity="other">Každých %d týdnů</item>
+    </plurals>
+    <plurals name="repeat_every_months">
+        <item quantity="one">Každý měsíc</item>
+        <item quantity="few">Každé %d měsíce</item>
+        <item quantity="many">Každých %d měsíců</item>
+        <item quantity="other">Každých %d měsíců</item>
+    </plurals>
+    <plurals name="repeat_every_years">
+        <item quantity="one">Každý rok</item>
+        <item quantity="few">Každé %d roky</item>
+        <item quantity="many">Každých %d let</item>
+        <item quantity="other">Každých %d let</item>
+    </plurals>
 </resources>

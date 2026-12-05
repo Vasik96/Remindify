@@ -132,4 +132,39 @@
     <string name="widget_header">Up next</string>
     <string name="widget_no_reminders">No upcoming reminders</string>
     <string name="sign_in_google_first">Please sign in with Google first</string>
+    <string name="repeat_section">Repeat</string>
+    <string name="date_label">Date</string>
+    <string name="time_label">Time</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="pick_time">Pick a time</string>
+    <string name="txt_every_2_weeks">Every 2 weeks</string>
+    <string name="txt_every_6_months">Every 6 months</string>
+    <string name="txt_custom">Custom</string>
+    <string name="interval_hint">Every</string>
+    <string name="unit_hours">Hours</string>
+    <string name="unit_days">Days</string>
+    <string name="unit_weeks">Weeks</string>
+    <string name="unit_months">Months</string>
+    <string name="unit_years">Years</string>
+    <string name="save_txt">Save</string>
+    <plurals name="repeat_every_hours">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+    <plurals name="repeat_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="repeat_every_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="repeat_every_months">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="repeat_every_years">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
 </resources>

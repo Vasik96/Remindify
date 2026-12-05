@@ -74,23 +74,7 @@ public class NotificationReceiver extends BroadcastReceiver {
 
         long currentTime = System.currentTimeMillis();
         while (nextReminderTime.getTimeInMillis() <= currentTime) {
-            switch (type) {
-                case DAILY:
-                    nextReminderTime.add(Calendar.DAY_OF_MONTH, 1);
-                    break;
-                case WEEKLY:
-                    nextReminderTime.add(Calendar.WEEK_OF_YEAR, 1);
-                    break;
-                case MONTHLY:
-                    nextReminderTime.add(Calendar.MONTH, 1);
-                    break;
-                case YEARLY:
-                    nextReminderTime.add(Calendar.YEAR, 1);
-                    break;
-                case MONTHLY_3:
-                    nextReminderTime.add(Calendar.MONTH, 3);
-                    break;
-            }
+            reminderItem.addInterval(nextReminderTime);
         }
 
         reminderItem.setYear(nextReminderTime.get(Calendar.YEAR));

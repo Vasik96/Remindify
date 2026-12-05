@@ -13,6 +13,10 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import com.google.android.material.snackbar.Snackbar;
+import android.widget.TextView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -38,7 +42,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.vasik96.remindify.Categorization;
-import com.vasik96.remindify.DatePickerDialog;
 import com.vasik96.remindify.DriveAuthManager;
 import com.vasik96.remindify.FileHandling;
 import com.vasik96.remindify.ClosestReminderWidget;
@@ -47,7 +50,6 @@ import com.vasik96.remindify.NotificationScheduler;
 import com.vasik96.remindify.R;
 import com.vasik96.remindify.ReminderBottomSheetDialog;
 import com.vasik96.remindify.ReminderItem;
-import com.vasik96.remindify.TimePickerDialog;
 import com.vasik96.remindify.databinding.FragmentHomeBinding;
 import com.vasik96.remindify.lists.ReminderAdapter;
 import static com.google.android.material.search.SearchView.TransitionState;
@@ -71,8 +73,6 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
     private FloatingActionButton addReminderButton;
     private ReminderAdapter reminderAdapter;
     private Context context;
-    private TimePickerDialog timePickerDialog;
-    private DatePickerDialog datePickerDialog;
     private boolean missedNotificationsDelivered = false;
     private List<ReminderItem> reminderList;
     private RecyclerView searchResultsRecyclerView;
@@ -109,7 +109,6 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         chipGroup = binding.categoriesChipgroup;
 
         setupRecyclerView();
-        setupDialogs();
         setupSearchView();
         checkAndAssignIdsToReminders(getContext());
 
@@ -288,8 +287,18 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
 
     @Override
-    public void onReminderCreated(String name, ReminderItem.ReminderType type, boolean isImportant) {
-        createDatePickerDialog(name, type, isImportant);
+    public void onReminderSaved(ReminderItem reminder, boolean isEditing) {
+        if (isEditing) {
+            // some alarms are registered under the reminder's name; drop the old one so a rename can't fire twice
+            for (ReminderItem old : reminderList) {
+                if (old.getId().equals(reminder.getId())) {
+                    NotificationScheduler.cancelNotification(requireContext(), old.getName());
+                    break;
+                }
+            }
+        }
+        saveReminderDetails(reminder, isEditing);
+        showSavedSnackbar(isEditing);
     }
 
     private void setupRecyclerView() {
@@ -323,10 +332,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
 
 
-    private void setupDialogs() {
-        timePickerDialog = new TimePickerDialog(this);
-        datePickerDialog = new DatePickerDialog(this, timePickerDialog);
-    }
+
 
     public void editReminder(String reminderId) {
         ReminderItem reminderToEdit = null;
@@ -337,28 +343,11 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
             }
         }
 
-        if (reminderToEdit != null) {
-            Context context = requireContext();
-            JSONArray jsonArray = FileHandling.loadRemindersFromFile(context);
-            Log.d("EditReminder", "current id" + reminderId);
-
-            Log.d("EditReminder", "Editing Reminder: Name = " + reminderToEdit.getName() +
-                    ", Type = " + reminderToEdit.getReminderType().name());
-
-            TimePickerDialog.isEditing = true;
-            TimePickerDialog.editingReminderId = reminderToEdit.getId();
-
-            //DatePickerDialog datePickerDialog = new DatePickerDialog(this, new TimePickerDialog(this));
-            /*datePickerDialog.openDatePicker(
-                    requireActivity().getSupportFragmentManager(),
-                    reminderToEdit.getName(),
-                    reminderToEdit.getReminderType()
-            );*/
-
-            openReminderDialog(reminderToEdit.getName(), reminderToEdit.getReminderType(), reminderToEdit.isImportant());
-        } else {
+        if (reminderToEdit == null) {
             Toast.makeText(context, R.string.edit_error, LENGTH_SHORT).show();
+            return;
         }
+        showReminderSheet(ReminderBottomSheetDialog.editReminder(reminderToEdit));
     }
 
 
@@ -394,44 +383,42 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
 
     private void openReminderDialog() {
-        ReminderBottomSheetDialog bottomSheetDialog = new ReminderBottomSheetDialog();
+        showReminderSheet(ReminderBottomSheetDialog.newReminder());
+    }
 
-        bottomSheetDialog.isEditing = false;
-        bottomSheetDialog.r_type = null;
-        bottomSheetDialog.r_name = null;
-
+    private void showReminderSheet(ReminderBottomSheetDialog sheet) {
         List<String> reminderNames = new ArrayList<>();
         for (ReminderItem item : reminderList) {
             reminderNames.add(item.getName().toLowerCase());
         }
-        bottomSheetDialog.setExistingReminderNames(reminderNames);
-        bottomSheetDialog.setListener(this);
-        bottomSheetDialog.show(getParentFragmentManager(), "ReminderBottomSheetDialog");
+        sheet.setExistingReminderNames(reminderNames);
+        sheet.setListener(this);
+        sheet.show(getParentFragmentManager(), "ReminderBottomSheetDialog");
     }
 
-    // overload to open dialog with editing properties
-    private void openReminderDialog(String existing_name, ReminderItem.ReminderType existing_type, boolean isImportant) {
-        ReminderBottomSheetDialog bottomSheetDialog = new ReminderBottomSheetDialog();
+    private void showSavedSnackbar(boolean edited) {
+        if (getView() == null) return;
+        LinearLayout snackbarLayout = (LinearLayout) LayoutInflater.from(requireContext())
+                .inflate(R.layout.snackbar_layout, null);
+        TextView snackbarMessage = snackbarLayout.findViewById(R.id.snackbar_message);
+        ImageView snackbarClose = snackbarLayout.findViewById(R.id.snackbar_close);
+        snackbarMessage.setText(edited ? R.string.snackbar_reminder_edited : R.string.snackbar_reminder_scheduled);
 
-        bottomSheetDialog.isEditing = true;
-        bottomSheetDialog.r_name = existing_name;
-        bottomSheetDialog.r_type = existing_type;
-        bottomSheetDialog.r_isImportantState = isImportant;
-
-        List<String> reminderNames = new ArrayList<>();
-        for (ReminderItem item : reminderList) {
-            reminderNames.add(item.getName().toLowerCase());
+        Snackbar snackbar = Snackbar.make(requireView(), "", Snackbar.LENGTH_SHORT);
+        View snackbarView = snackbar.getView();
+        if (snackbarView instanceof ViewGroup) {
+            ((ViewGroup) snackbarView).removeAllViews();
+            ((ViewGroup) snackbarView).addView(snackbarLayout);
         }
-        bottomSheetDialog.setExistingReminderNames(reminderNames);
-        bottomSheetDialog.setListener(this);
-        bottomSheetDialog.show(getParentFragmentManager(), "ReminderBottomSheetDialog");
+        snackbarClose.setOnClickListener(v -> snackbar.dismiss());
+        snackbar.show();
     }
 
 
 
-    public void createDatePickerDialog(String name, ReminderItem.ReminderType type, boolean isImportant) {
-        datePickerDialog.openDatePicker(getParentFragmentManager(), name, type, isImportant);
-    }
+
+
+
 
 
     public boolean isNameDuplicate(String name) {
@@ -458,23 +445,15 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
     }
 
 
-    public void saveReminderDetails(
-            String name,
-            int hour,
-            int minute,
-            int year,
-            int month,
-            int day,
-            ReminderItem.ReminderType type,
-            String reminderId,
-            boolean isImportant
-    ) {
+    public void saveReminderDetails(ReminderItem reminder, boolean isEditing) {
+        String reminderId = reminder.getId();
+        int year = reminder.getYear(), month = reminder.getMonth(), day = reminder.getDay();
+        int hour = reminder.getHour(), minute = reminder.getMinute();
+
         Context context = requireContext();
 
         JSONArray jsonArray = FileHandling.loadRemindersFromFile(context);
         JSONArray updatedJsonArray = new JSONArray();
-
-        boolean isEditing = reminderId != null;
 
         try {
             for (int i = 0; i < jsonArray.length(); i++) {
@@ -491,22 +470,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
             e.printStackTrace();
         }
 
-        if (!isEditing) {
-            reminderId = FileHandling.generateUniqueId();
-        }
-
-        ReminderItem updatedReminder = new ReminderItem(
-                name,
-                reminderId,
-                hour,
-                minute,
-                year,
-                month,
-                day,
-                false,
-                type,
-                isImportant
-        );
+        ReminderItem updatedReminder = reminder;
 
         try {
             updatedJsonArray.put(updatedReminder.toJSON());

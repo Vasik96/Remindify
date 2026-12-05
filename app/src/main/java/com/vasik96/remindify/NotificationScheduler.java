@@ -75,26 +75,9 @@ public class NotificationScheduler {
         long currentTime = System.currentTimeMillis();
 
         if (calendar.getTimeInMillis() < currentTime) {
-            if (targetReminderItem != null && targetReminderItem.getReminderType() != ReminderItem.ReminderType.ONE_TIME) {
-                ReminderItem.ReminderType type = targetReminderItem.getReminderType();
+            if (targetReminderItem != null && targetReminderItem.isRepeating()) {
                 while (calendar.getTimeInMillis() <= currentTime) {
-                    switch (type) {
-                        case DAILY:
-                            calendar.add(Calendar.DAY_OF_MONTH, 1);
-                            break;
-                        case WEEKLY:
-                            calendar.add(Calendar.WEEK_OF_YEAR, 1);
-                            break;
-                        case MONTHLY:
-                            calendar.add(Calendar.MONTH, 1);
-                            break;
-                        case YEARLY:
-                            calendar.add(Calendar.YEAR, 1);
-                            break;
-                        case MONTHLY_3:
-                            calendar.add(Calendar.MONTH, 3);
-                            break;
-                    }
+                    targetReminderItem.addInterval(calendar);
                 }
 
                 targetReminderItem.setYear(calendar.get(Calendar.YEAR));

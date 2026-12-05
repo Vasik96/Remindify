@@ -99,24 +99,7 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
 
 
     private boolean matchesCategory(ReminderItem item) {
-        switch (selectedCategory) {
-            case CATEGORY_ALL:
-                return true;
-            case CATEGORY_DAILY:
-                return item.getReminderType() == ReminderItem.ReminderType.DAILY;
-            case CATEGORY_WEEKLY:
-                return item.getReminderType() == ReminderItem.ReminderType.WEEKLY;
-            case CATEGORY_MONTHLY:
-                return item.getReminderType() == ReminderItem.ReminderType.MONTHLY;
-            case CATEGORY_QUARTERLY:
-                return item.getReminderType() == ReminderItem.ReminderType.MONTHLY_3;
-            case CATEGORY_YEARLY:
-                return item.getReminderType() == ReminderItem.ReminderType.YEARLY;
-            case CATEGORY_ONETIME:
-                return item.getReminderType() == ReminderItem.ReminderType.ONE_TIME;
-            default:
-                return false;
-        }
+        return selectedCategory == Categorization.Category.CATEGORY_ALL || item.getCategory() == selectedCategory;
     }
 
 
@@ -243,12 +226,6 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
         String rStatusDone = context.getString(R.string.done_txt);
         String rStatusIncomplete = context.getString(R.string.not_done_txt);
         String reminderType = context.getString(R.string.reminder_type);
-        String dailyType = context.getString(R.string.txt_daily);
-        String weeklyType = context.getString(R.string.txt_weekly);
-        String monthlyType = context.getString(R.string.txt_monthly);
-        String yearlyType = context.getString(R.string.txt_yearly);
-        String oneTimeType = context.getString(R.string.txt_onetime);
-        String every3months = context.getString(R.string.txt_3months);
         String importantStr = context.getString(R.string.important);
 
         String type;
@@ -260,29 +237,7 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
             status = rStatusIncomplete;
         }
 
-        switch (item.getReminderType()) {
-            case DAILY:
-                type = dailyType;
-                break;
-            case WEEKLY:
-                type = weeklyType;
-                break;
-            case MONTHLY:
-                type = monthlyType;
-                break;
-            case YEARLY:
-                type = yearlyType;
-                break;
-            case ONE_TIME:
-                type = oneTimeType;
-                break;
-            case MONTHLY_3:
-                type = every3months;
-                break;
-            default:
-                type = oneTimeType;
-                break;
-        }
+        type = item.getRepeatLabel(context);
 
         SpannableStringBuilder messageBuilder = new SpannableStringBuilder();
 
