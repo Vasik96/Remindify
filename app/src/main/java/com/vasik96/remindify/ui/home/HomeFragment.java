@@ -318,12 +318,12 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         }
         ChipAnimator.animateVisibility(activeFilterChip, active);
 
-        // filled primary button while a filter is on, tonal otherwise
+        // neutral like Google Settings' icon buttons; a subtle tint while a filter is on
         MaterialButton filterButton = (MaterialButton) binding.filterButton;
         int bg = MaterialColors.getColor(filterButton, active
-                ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorSecondaryContainer);
+                ? com.google.android.material.R.attr.colorSecondaryContainer : com.google.android.material.R.attr.colorSurfaceContainerHigh);
         int fg = MaterialColors.getColor(filterButton, active
-                ? com.google.android.material.R.attr.colorOnPrimary : com.google.android.material.R.attr.colorOnSecondaryContainer);
+                ? com.google.android.material.R.attr.colorOnSecondaryContainer : com.google.android.material.R.attr.colorOnSurfaceVariant);
         filterButton.setBackgroundTintList(ColorStateList.valueOf(bg));
         filterButton.setIconTint(ColorStateList.valueOf(fg));
     }
