@@ -120,4 +120,15 @@
     <string name="load_from_drive">Obnovit z Google Drive</string>
     <string name="syncing_with_google_drive">Synchronizování…</string>
 
+    <string name="settings_section_general">Obecné</string>
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_language_desc">Změnit jazyk aplikace</string>
+    <string name="settings_theme_desc">Světlý, tmavý nebo podle systému</string>
+    <string name="settings_lock_notes_desc">Vyžadovat biometrii pro otevření poznámek</string>
+    <string name="settings_widget_desc">Průhlednost pozadí widgetu</string>
+    <string name="settings_export_desc">Uložit připomínky do souboru JSON</string>
+    <string name="settings_import_desc">Načíst připomínky ze souboru JSON</string>
+    <string name="settings_drive_desc">Synchronizovat připomínky ze zálohy na Google Disku</string>
+    <string name="widget_header">Nejbližší</string>
+    <string name="widget_no_reminders">Žádné nadcházející připomínky</string>
 </resources>

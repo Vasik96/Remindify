@@ -120,4 +120,15 @@
     <string name="load_from_drive">Restore from Google Drive</string>
     <string name="syncing_with_google_drive">Syncing…</string>
 
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_language_desc">Change the app language</string>
+    <string name="settings_theme_desc">Light, dark or follow the system</string>
+    <string name="settings_lock_notes_desc">Require biometrics to open notes</string>
+    <string name="settings_widget_desc">Transparency of the widget background</string>
+    <string name="settings_export_desc">Save reminders to a JSON file</string>
+    <string name="settings_import_desc">Load reminders from a JSON file</string>
+    <string name="settings_drive_desc">Sync reminders from your Google Drive backup</string>
+    <string name="widget_header">Up next</string>
+    <string name="widget_no_reminders">No upcoming reminders</string>
 </resources>

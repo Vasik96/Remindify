@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -9,224 +9,348 @@
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:liftOnScroll="true"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:liftOnScrollTargetViewId="@id/settings_scroll">
 
         <com.google.android.material.appbar.MaterialToolbar
-            style="@style/Reminder.Text.AppBar"
             android:id="@+id/toolbar"
+            style="@style/Reminder.Text.AppBar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:title="@string/title_settings" />
     </com.google.android.material.appbar.AppBarLayout>
 
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/language_setting"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/settings_scroll"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/language_setting"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/language_icon"
-        android:drawableEnd="@drawable/open_in_new_icon"
-        app:layout_constraintTop_toBottomOf="@id/app_bar"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="12dp" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/app_theme"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/app_theme"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/ic_paint"
-        android:drawableEnd="@drawable/arrow_forward"
-        app:layout_constraintTop_toBottomOf="@id/language_setting"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/notes_auth_switch"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/notes_auth_setting"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/ic_lock"
-        android:drawableEnd="@drawable/arrow_forward"
-        app:layout_constraintTop_toBottomOf="@id/app_theme"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
-
-
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:visibility="gone"
-        android:id="@+id/print_json"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="print json"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/dark_mode"
-        android:drawableEnd="@drawable/arrow_forward"
-        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
-
-
-
-
-
-
-
-    <!-- next 2 is considered as 1 setting -->
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/slider_hint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="start"
-        android:layout_marginStart="16dp"
-        android:text="@string/settings_slider_widget_transparency"
-        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.google.android.material.slider.Slider
-        android:id="@+id/wt_slider"
-        android:padding="12dp"
-        android:valueFrom="0.0"
-        android:valueTo="1.0"
-        android:value="1.0"
-        android:stepSize="0.05"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/notes_auth_switch"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        />
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <TextView
+            style="@style/Reminder.SettingSection"
+            
+            android:text="@string/settings_section_general" />
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/language_setting"
+            style="@style/Reminder.SettingCard">
 
+            <LinearLayout style="@style/Reminder.SettingRow">
 
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/language_icon" />
 
-    <com.google.android.material.divider.MaterialDivider
-        android:id="@+id/divider1"
-        android:padding="4dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/wt_slider"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/language_setting" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/divider1_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:gravity="start"
-        android:text="@string/settings_bk_restore"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/divider1" />
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_language_desc" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/open_in_new_icon"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/export_file"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/export_btn"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/ic_backup"
-        android:drawableEnd="@drawable/open_in_new_icon"
-        app:layout_constraintTop_toBottomOf="@id/divider1_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/app_theme"
+            style="@style/Reminder.SettingCard">
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/import_file"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/import_btn"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/ic_arrow_down"
-        android:drawableEnd="@drawable/open_in_new_icon"
-        app:layout_constraintTop_toBottomOf="@id/export_file"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
+            <LinearLayout style="@style/Reminder.SettingRow">
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/load_from_drive"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:elevation="0dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/load_from_drive"
-        android:textColor="?android:attr/textColorPrimaryDisableOnly"
-        android:textSize="16sp"
-        android:gravity="start|center"
-        android:textAllCaps="false"
-        android:drawablePadding="8dp"
-        android:drawableStart="@drawable/ic_clouddownload"
-        android:drawableEnd="@drawable/arrow_forward"
-        app:layout_constraintTop_toBottomOf="@id/import_file"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="2dp" />
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/ic_paint" />
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/app_theme" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_theme_desc" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/arrow_forward"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/notes_auth_card"
+            style="@style/Reminder.SettingCard">
+
+            <LinearLayout style="@style/Reminder.SettingRow">
+
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/ic_lock" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/notes_auth_setting" />
+
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_lock_notes_desc" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/notes_auth_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/Reminder.SettingSection"
+            android:layout_marginTop="12dp"
+            android:text="@string/settings_section_widget" />
+
+        <com.google.android.material.card.MaterialCardView style="@style/Reminder.SettingCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    style="@style/Reminder.SettingRow"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp">
+
+                    <ImageView
+                        style="@style/Reminder.SettingIcon"
+                        android:src="@drawable/ic_apps" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/slider_hint"
+                            style="@style/Reminder.SettingTitle"
+                            android:text="@string/settings_slider_widget_transparency" />
+
+                        <TextView
+                            style="@style/Reminder.SettingDescription"
+                            android:text="@string/settings_widget_desc" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/wt_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorPrimary"
+                        tools:text="100 %" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/wt_slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    app:labelBehavior="gone"
+                    app:trackHeight="16dp"
+                    app:thumbHeight="32dp"
+                    app:thumbWidth="4dp"
+                    android:stepSize="0.05"
+                    app:tickVisible="false"
+                    android:value="1.0"
+                    android:valueFrom="0.0"
+                    android:valueTo="1.0" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/Reminder.SettingSection"
+            android:layout_marginTop="12dp"
+            android:text="@string/settings_bk_restore" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/export_file"
+            style="@style/Reminder.SettingCard">
+
+            <LinearLayout style="@style/Reminder.SettingRow">
+
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/ic_backup" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/export_btn" />
+
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_export_desc" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/open_in_new_icon"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/import_file"
+            style="@style/Reminder.SettingCard">
+
+            <LinearLayout style="@style/Reminder.SettingRow">
+
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/ic_arrow_down" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/import_btn" />
+
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_import_desc" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/open_in_new_icon"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/load_from_drive"
+            style="@style/Reminder.SettingCard">
+
+            <LinearLayout style="@style/Reminder.SettingRow">
+
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/ic_clouddownload" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="@string/load_from_drive" />
+
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="@string/settings_drive_desc" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/arrow_forward"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/print_json"
+            style="@style/Reminder.SettingCard"
+            android:visibility="gone">
+
+            <LinearLayout style="@style/Reminder.SettingRow">
+
+                <ImageView
+                    style="@style/Reminder.SettingIcon"
+                    android:src="@drawable/dark_mode" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Reminder.SettingTitle"
+                        android:text="print json" />
+
+                    <TextView
+                        style="@style/Reminder.SettingDescription"
+                        android:text="debug" />
+                </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/arrow_forward"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

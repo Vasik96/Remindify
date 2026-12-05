@@ -180,7 +180,9 @@
         android:src="@drawable/ic_add"
         app:fabCustomSize="64dp"
         app:layout_anchor="@id/recycler_view"
-        app:layout_anchorGravity="end|bottom" />
+        app:layout_anchorGravity="end|bottom"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:tint="?attr/colorOnPrimaryContainer" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 

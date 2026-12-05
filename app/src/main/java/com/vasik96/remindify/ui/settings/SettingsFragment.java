@@ -34,7 +34,6 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -71,13 +70,13 @@ public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
     private Context context;
-    AppCompatButton languageButton;
-    AppCompatButton appThemeButton;
-    AppCompatButton printJsonButton;
-    AppCompatButton restoreFromDriveButton;
+    View languageButton;
+    View appThemeButton;
+    View printJsonButton;
+    View restoreFromDriveButton;
 
-    AppCompatButton backupButton;
-    AppCompatButton restoreButton;
+    View backupButton;
+    View restoreButton;
 
     Slider w_transparency_slider;
 
@@ -112,6 +111,7 @@ public class SettingsFragment extends Fragment {
         toolbar.setNavigationOnClickListener(v -> requireActivity().onBackPressed());
 
         notes_auth_switch.setChecked(NotesConfig.is_auth_needed(context));
+        binding.notesAuthCard.setOnClickListener(v -> notes_auth_switch.toggle());
 
 
         setupButtonListeners();
@@ -293,6 +293,8 @@ public class SettingsFragment extends Fragment {
 
         w_transparency_slider.setValue(context.getSharedPreferences("AppPrefs", Context.MODE_PRIVATE).getFloat(WIDGET_TRANSPARENCY, 0f));
         w_transparency_slider.addOnSliderTouchListener(sliderTouchListener);
+        updateTransparencyLabel(w_transparency_slider.getValue());
+        w_transparency_slider.addOnChangeListener((slider, value, fromUser) -> updateTransparencyLabel(value));
 
 
         syncThumbIconTint(notes_auth_switch); // theming, thumb icon color
@@ -326,6 +328,10 @@ public class SettingsFragment extends Fragment {
 
 
 
+    }
+
+    private void updateTransparencyLabel(float value) {
+        binding.wtValue.setText(Math.round(value * 100) + " %");
     }
 
     private final Slider.OnSliderTouchListener sliderTouchListener =
