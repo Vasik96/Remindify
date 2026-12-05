@@ -60,7 +60,14 @@
                     android:layout_marginEnd="16dp"
                     android:contentDescription="@string/filter_title"
                     android:tooltipText="@string/filter_title"
-                    app:icon="@drawable/ic_filter" />
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:insetLeft="0dp"
+                    android:insetRight="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_filter"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp" />
             </LinearLayout>
 
             <!-- shown only while a filter is active; tap ✕ to clear -->
