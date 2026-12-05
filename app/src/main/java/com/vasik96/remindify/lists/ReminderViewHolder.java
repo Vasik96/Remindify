@@ -35,22 +35,16 @@ public class ReminderViewHolder extends RecyclerView.ViewHolder {
         reminderDate = itemView.findViewById(R.id.reminder_date);
     }
 
+    private android.content.res.ColorStateList defaultTitleColors;
+
     public void bind(ReminderItem item) {
-        String reminderName = item.getName();
-
-        if (isTimePassed(item) || item.isDelivered()) {
-            if (reminderName.length() > 12) {
-                reminderName = reminderName.substring(0, 9) + "...";
-            }
-        }
-        else if (reminderName.length() > 16) {
-            reminderName = reminderName.substring(0, 13) + "...";
-        }
-
-
-        reminderTitle.setText(reminderName);
+        // the TextView ellipsizes on its own, based on the space actually available
+        reminderTitle.setText(item.getName());
+        if (defaultTitleColors == null) defaultTitleColors = reminderTitle.getTextColors();
         if (item.isImportant()) {
             reminderTitle.setTextColor(Color.RED);
+        } else {
+            reminderTitle.setTextColor(defaultTitleColors);   // rows are recycled
         }
 
         reminderTime.setText(item.getFormattedTime());
