@@ -114,7 +114,7 @@ public class DriveSyncManager {
         if (!isLinked(context)) {
             if (callback != null) {
                 new Handler(Looper.getMainLooper()).post(() ->
-                        callback.onFailure(new IllegalStateException("Drive not connected"))
+                        callback.onFailure(new IllegalStateException("Google account not connected"))
                 );
             }
             return;

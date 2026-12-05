@@ -111,13 +111,13 @@
 
 
     <string name="profile_sign_in">Přihlásit se</string>
-    <string name="profile_connected">Google Drive připojen</string>
-    <string name="drive_signout_title">Odpojit Google Drive?</string>
-    <string name="drive_signout_message">Aplikace zastaví synchronizaci. Vaše záloha zůstane v Google Drive.</string>
+    <string name="profile_connected">Účet Google připojen</string>
+    <string name="drive_signout_title">Odpojit účet Google?</string>
+    <string name="drive_signout_message">Aplikace zastaví synchronizaci. Vaše záloha zůstane ve vašem účtu Google.</string>
     <string name="drive_disconnect">Odpojit</string>
-    <string name="drive_connected_toast">Google Drive připojen</string>
+    <string name="drive_connected_toast">Účet Google připojen</string>
     <string name="drive_failed_toast">Přihlášení selhalo</string>
-    <string name="load_from_drive">Obnovit z Google Drive</string>
+    <string name="load_from_drive">Obnovit z účtu Google</string>
     <string name="syncing_with_google_drive">Synchronizování…</string>
 
     <string name="settings_section_general">Obecné</string>
@@ -128,7 +128,8 @@
     <string name="settings_widget_desc">Průhlednost pozadí widgetu</string>
     <string name="settings_export_desc">Uložit připomínky do souboru JSON</string>
     <string name="settings_import_desc">Načíst připomínky ze souboru JSON</string>
-    <string name="settings_drive_desc">Synchronizovat připomínky ze zálohy na Google Disku</string>
+    <string name="settings_drive_desc">Synchronizovat připomínky ze zálohy ve vašem účtu Google</string>
     <string name="widget_header">Nejbližší</string>
     <string name="widget_no_reminders">Žádné nadcházející připomínky</string>
+    <string name="sign_in_google_first">Nejdřív se přihlaste účtem Google</string>
 </resources>

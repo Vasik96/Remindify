@@ -111,13 +111,13 @@
 
 
     <string name="profile_sign_in">Sign in with Google</string>
-    <string name="profile_connected">Google Drive connected</string>
-    <string name="drive_signout_title">Disconnect Google Drive?</string>
-    <string name="drive_signout_message">The app will stop syncing. Your backup stays in Drive.</string>
+    <string name="profile_connected">Google account connected</string>
+    <string name="drive_signout_title">Disconnect from Google?</string>
+    <string name="drive_signout_message">The app will stop syncing. Your backup stays in your Google account.</string>
     <string name="drive_disconnect">Disconnect</string>
-    <string name="drive_connected_toast">Google Drive connected</string>
+    <string name="drive_connected_toast">Google account connected</string>
     <string name="drive_failed_toast">Sign-in failed</string>
-    <string name="load_from_drive">Restore from Google Drive</string>
+    <string name="load_from_drive">Restore from Google</string>
     <string name="syncing_with_google_drive">Syncing…</string>
 
     <string name="settings_section_general">General</string>
@@ -128,7 +128,8 @@
     <string name="settings_widget_desc">Transparency of the widget background</string>
     <string name="settings_export_desc">Save reminders to a JSON file</string>
     <string name="settings_import_desc">Load reminders from a JSON file</string>
-    <string name="settings_drive_desc">Sync reminders from your Google Drive backup</string>
+    <string name="settings_drive_desc">Sync reminders from your Google account backup</string>
     <string name="widget_header">Up next</string>
     <string name="widget_no_reminders">No upcoming reminders</string>
+    <string name="sign_in_google_first">Please sign in with Google first</string>
 </resources>

@@ -179,7 +179,7 @@ public class SettingsFragment extends Fragment {
 
         restoreFromDriveButton.setOnClickListener(v -> {
             if (!DriveSyncManager.isLinked(requireContext())) {
-                Toast.makeText(requireContext(), "Please sign in to Google Drive first", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.sign_in_google_first, Toast.LENGTH_SHORT).show();
                 return;
             }
 
