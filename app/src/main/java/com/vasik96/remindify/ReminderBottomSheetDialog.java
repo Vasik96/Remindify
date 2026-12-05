@@ -161,9 +161,11 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
         setupCustomInterval(view);
         repeatChips.setOnCheckedStateChangeListener((group, ids) -> {
             boolean custom = group.getCheckedChipId() == R.id.chip_custom;
-            customContainer.setVisibility(custom ? View.VISIBLE : View.GONE);
+            animateCustomContainer(custom);
         });
         repeatChips.check(chipFor(original));
+        // initial state: no animation
+        customContainer.setVisibility(repeatChips.getCheckedChipId() == R.id.chip_custom ? View.VISIBLE : View.GONE);
         com.vasik96.remindify.ui.ChipAnimator.attach(repeatChips);
 
         view.findViewById(R.id.important_card).setOnClickListener(v -> importantSwitch.toggle());
@@ -237,6 +239,82 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
     // ---------------------------------------------------------------- repeat
+
+    private android.animation.ValueAnimator customAnimator;
+
+    /** Expands / collapses the custom interval card (height + top margin + fade) instead of popping in. */
+    private void animateCustomContainer(boolean show) {
+        final View v = customContainer;
+        if (customAnimator != null) customAnimator.cancel();
+
+        boolean visible = v.getVisibility() == View.VISIBLE;
+        if (show == visible && v.getLayoutParams().height == ViewGroup.LayoutParams.WRAP_CONTENT) return;
+        if (!v.isAttachedToWindow() || !((View) v.getParent()).isLaidOut()) {
+            v.setVisibility(show ? View.VISIBLE : View.GONE);
+            return;
+        }
+
+        final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        final int fullMargin = (int) (12 * v.getResources().getDisplayMetrics().density);
+
+        int parentWidth = ((View) v.getParent()).getWidth()
+                - ((View) v.getParent()).getPaddingLeft() - ((View) v.getParent()).getPaddingRight()
+                - lp.leftMargin - lp.rightMargin;
+        v.measure(View.MeasureSpec.makeMeasureSpec(parentWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        final int fullHeight = v.getMeasuredHeight();
+
+        float startFraction;
+        if (visible) {
+            startFraction = lp.height == ViewGroup.LayoutParams.WRAP_CONTENT || fullHeight == 0
+                    ? 1f : Math.min(1f, v.getHeight() / (float) fullHeight);
+        } else {
+            startFraction = 0f;
+        }
+        float endFraction = show ? 1f : 0f;
+
+        v.setVisibility(View.VISIBLE);
+        lp.height = (int) (fullHeight * startFraction);
+        lp.topMargin = (int) (fullMargin * startFraction);
+        v.setAlpha(startFraction);
+        v.setLayoutParams(lp);
+
+        customAnimator = android.animation.ValueAnimator.ofFloat(startFraction, endFraction);
+        customAnimator.setDuration((long) (250 * Math.abs(endFraction - startFraction)) + 1);
+        customAnimator.setInterpolator(new androidx.interpolator.view.animation.FastOutSlowInInterpolator());
+        customAnimator.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            lp.height = (int) (fullHeight * f);
+            lp.topMargin = (int) (fullMargin * f);
+            v.setAlpha(f);
+            v.setLayoutParams(lp);
+        });
+        customAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean cancelled;
+
+            @Override
+            public void onAnimationCancel(android.animation.Animator animation) {
+                cancelled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (cancelled) return;
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                lp.topMargin = fullMargin;
+                v.setAlpha(1f);
+                v.setLayoutParams(lp);
+                v.setVisibility(show ? View.VISIBLE : View.GONE);
+            }
+        });
+        customAnimator.start();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (customAnimator != null) customAnimator.cancel();
+        super.onDestroyView();
+    }
 
     private void setupCustomInterval(View view) {
         MaterialButtonToggleGroup units = view.findViewById(R.id.interval_units);
