@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same system tokens Compose dynamic color schemes use. -->
+<resources>
+    <color name="dyn_light_outline_variant">@android:color/system_outline_variant_light</color>
+    <color name="dyn_light_on_primary_container">@android:color/system_on_primary_container_light</color>
+    <color name="dyn_light_on_secondary_container">@android:color/system_on_secondary_container_light</color>
+    <color name="dyn_light_inverse_on_surface">@android:color/system_inverse_on_surface_light</color>
+    <color name="dyn_light_inverse_primary">@android:color/system_inverse_primary_light</color>
+    <color name="dyn_light_inverse_surface">@android:color/system_inverse_surface_light</color>
+    <color name="dyn_dark_outline_variant">@android:color/system_outline_variant_dark</color>
+    <color name="dyn_dark_on_primary_container">@android:color/system_on_primary_container_dark</color>
+    <color name="dyn_dark_on_secondary_container">@android:color/system_on_secondary_container_dark</color>
+    <color name="dyn_dark_inverse_on_surface">@android:color/system_inverse_on_surface_dark</color>
+    <color name="dyn_dark_inverse_primary">@android:color/system_inverse_primary_dark</color>
+    <color name="dyn_dark_inverse_surface">@android:color/system_inverse_surface_dark</color>
+</resources>
