@@ -6,6 +6,10 @@ import android.content.Context;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.GoogleAuthProvider;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -34,6 +38,7 @@ import com.google.api.services.drive.DriveScopes;
 
 import java.security.MessageDigest;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.UUID;
 
 public class DriveAuthManager {
@@ -115,14 +120,16 @@ public class DriveAuthManager {
                                     GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
 
                             String email = googleIdTokenCredential.getId();
+                            String idToken = googleIdTokenCredential.getIdToken();
 
                             activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                                     .edit()
                                     .putString(KEY_EMAIL, email)
                                     .apply();
 
-                            // Step 2: Request Drive permissions
-                            requestDrivePermissions(email);
+                            // Step 1.5: sign in to Firebase, then continue to the Drive step
+                            firebaseSignIn(idToken, () -> requestDrivePermissions(email));
+
                         } else {
                             notifyFailure();
                         }
@@ -137,6 +144,25 @@ public class DriveAuthManager {
                         notifyFailure();
                     }
                 });
+    }
+
+    private void firebaseSignIn(String idToken, Runnable next) {
+        AuthCredential firebaseCred = GoogleAuthProvider.getCredential(idToken, null);
+        FirebaseAuth.getInstance().signInWithCredential(firebaseCred)
+                .addOnSuccessListener(r -> {
+                    Log.d(TAG, "Firebase user: " + Objects.requireNonNull(r.getUser()).getUid());
+                    FirestoreSyncManager.start(activity);
+                    next.run();
+                })
+                .addOnFailureListener(e -> {
+                    // Don't block Drive while the migration is in progress
+                    Log.e(TAG, "Firebase sign-in failed", e);
+                    next.run();
+                });
+    }
+
+    public static boolean isFirebaseSignedIn() {
+        return FirebaseAuth.getInstance().getCurrentUser() != null;
     }
 
     /**
@@ -198,6 +224,9 @@ public class DriveAuthManager {
     }
 
     public static void signOut(Context context, Runnable onComplete) {
+        FirestoreSyncManager.stop(context);
+        FirebaseAuth.getInstance().signOut();
+
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(KEY_LINKED, false)

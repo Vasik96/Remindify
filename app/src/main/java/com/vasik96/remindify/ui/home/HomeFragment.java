@@ -42,6 +42,7 @@ import com.vasik96.remindify.DatePickerDialog;
 import com.vasik96.remindify.DriveAuthManager;
 import com.vasik96.remindify.FileHandling;
 import com.vasik96.remindify.ClosestReminderWidget;
+import com.vasik96.remindify.FirestoreSyncManager;
 import com.vasik96.remindify.NotificationScheduler;
 import com.vasik96.remindify.R;
 import com.vasik96.remindify.ReminderBottomSheetDialog;
@@ -592,6 +593,22 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         });
     }
 
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        FirestoreSyncManager.setChangeListener(() -> {
+            if (isAdded() && binding != null) {
+                reloadRecyclerView(getCategoryFromChipId(chipGroup.getCheckedChipId()));
+            }
+        });
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        FirestoreSyncManager.setChangeListener(null);
+    }
 
     private void filterSearchResults(String query) {
         if (query.isEmpty()) {

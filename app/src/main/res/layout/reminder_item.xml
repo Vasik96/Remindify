@@ -63,16 +63,26 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/done_indicator"
-                    style="?attr/materialIconButtonFilledTonalStyle"
-                    android:visibility="visible"
+                    style="?attr/materialButtonTonalStyle"
+                    android:layout_marginStart="12dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/done_txt"
+                    android:textSize="12sp"
                     android:singleLine="true"
-                    android:scaleX="0.70"
-                    android:scaleY="0.70"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingVertical="6dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:insetLeft="0dp"
+                    android:insetRight="0dp"
                     app:icon="@drawable/ic_check"
-                    app:iconGravity="end"
+                    app:iconGravity="textEnd"
+                    app:iconSize="16dp"
+                    app:iconPadding="4dp"
                     app:cornerRadius="8dp" />
 
             </LinearLayout>

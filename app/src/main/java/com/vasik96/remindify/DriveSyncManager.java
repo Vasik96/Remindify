@@ -104,6 +104,13 @@ public class DriveSyncManager {
      * Use this mainly on App Start, Manual Refresh, or initial Sign-In.
      */
     public static void syncReminders(Context context, SyncCallback callback) {
+        if (FirestoreSyncManager.isMigrated(context)) {
+            if (callback != null) {
+                new Handler(Looper.getMainLooper()).post(() -> callback.onSuccess(0));
+            }
+            return;
+        }
+
         if (!isLinked(context)) {
             if (callback != null) {
                 new Handler(Looper.getMainLooper()).post(() ->

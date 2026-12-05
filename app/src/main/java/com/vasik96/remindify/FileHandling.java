@@ -154,7 +154,7 @@ public class FileHandling {
 
             if (updated) {
                 // Save locally without triggering cloud sync for background delivery updates
-                overwriteRemindersToFile(context, jsonArray, false);
+                overwriteRemindersToFile(context, jsonArray, true);
             }
 
         } catch (JSONException e) {
@@ -185,11 +185,11 @@ public class FileHandling {
     }
 
     public static void syncIfLinked(Context context) {
+        FirestoreSyncManager.pushAll(context);          // does nothing unless signed in to Firebase
         if (isLinked(context)) {
-            DriveSyncManager.pushLocalToDrive(context);
+            DriveSyncManager.pushLocalToDrive(context); // Drive stays as a one-way backup for now
         }
     }
-
     public static String generateUniqueId() {
         return UUID.randomUUID().toString();
     }
