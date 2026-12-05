@@ -19,7 +19,8 @@ import android.content.res.ColorStateList;
 import com.google.android.material.button.MaterialButton;
 import com.vasik96.remindify.ui.ChipAnimator;
 import com.google.android.material.color.MaterialColors;
-import androidx.appcompat.widget.PopupMenu;
+import androidx.appcompat.widget.ListPopupWindow;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -252,10 +253,6 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         }
     }
 
-    private static final int[] FILTER_IDS = {
-            R.id.filter_all, R.id.filter_onetime, R.id.filter_daily, R.id.filter_weekly,
-            R.id.filter_monthly, R.id.filter_3months, R.id.filter_yearly
-    };
     private static final Categorization.Category[] FILTER_CATEGORIES = {
             CATEGORY_ALL, Categorization.Category.CATEGORY_ONETIME, Categorization.Category.CATEGORY_DAILY,
             Categorization.Category.CATEGORY_WEEKLY, Categorization.Category.CATEGORY_MONTHLY,
@@ -268,36 +265,42 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
     };
 
     private void showFilterMenu() {
-        PopupMenu popup = new PopupMenu(requireContext(), binding.filterButton);
-        popup.inflate(R.menu.filter_menu);
-        // no radio buttons (they leave a wide gap); mark the active filter with a ✓ and primary text
-        int primary = MaterialColors.getColor(binding.filterButton, androidx.appcompat.R.attr.colorPrimary);
-        for (int i = 0; i < FILTER_IDS.length; i++) {
-            MenuItem mi = popup.getMenu().findItem(FILTER_IDS[i]);
-            if (FILTER_CATEGORIES[i] == currentCategory) {
-                android.graphics.drawable.Drawable check = ContextCompat.getDrawable(requireContext(), R.drawable.ic_check);
-                if (check != null) {
-                    check = check.mutate();
-                    check.setTint(primary);
-                }
-                mi.setIcon(check);
-                android.text.SpannableString title = new android.text.SpannableString(mi.getTitle());
-                title.setSpan(new android.text.style.ForegroundColorSpan(primary), 0, title.length(), 0);
-                title.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, title.length(), 0);
-                mi.setTitle(title);
-            } else {
-                mi.setIcon(R.drawable.ic_blank);
+        Context ctx = requireContext();
+        String[] labels = new String[FILTER_LABELS.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = getString(FILTER_LABELS[i]);
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(ctx, R.layout.item_filter_option, R.id.filter_option_text, labels) {
+            @NonNull
+            @Override
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                View row = super.getView(position, convertView, parent);
+                ((android.widget.RadioButton) row.findViewById(R.id.filter_option_radio))
+                        .setChecked(FILTER_CATEGORIES[position] == currentCategory);
+                return row;
             }
+        };
+
+        ListPopupWindow popup = new ListPopupWindow(ctx);
+        popup.setAnchorView(binding.filterButton);
+        popup.setAdapter(adapter);
+        popup.setModal(true);
+        popup.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.popup_menu_bg));
+        popup.setDropDownGravity(android.view.Gravity.END);
+
+        // size the popup to its content so the radios sit right at the end
+        int width = 0;
+        View measureRow = null;
+        android.widget.FrameLayout parent = new android.widget.FrameLayout(ctx);
+        for (int i = 0; i < adapter.getCount(); i++) {
+            measureRow = adapter.getView(i, measureRow, parent);
+            measureRow.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            width = Math.max(width, measureRow.getMeasuredWidth());
         }
-        popup.setForceShowIcon(true);
-        popup.setOnMenuItemClickListener(item -> {
-            for (int i = 0; i < FILTER_IDS.length; i++) {
-                if (FILTER_IDS[i] == item.getItemId()) {
-                    applyCategory(FILTER_CATEGORIES[i]);
-                    return true;
-                }
-            }
-            return false;
+        popup.setContentWidth(width);
+
+        popup.setOnItemClickListener((p, v, position, id) -> {
+            popup.dismiss();
+            applyCategory(FILTER_CATEGORIES[position]);
         });
         popup.show();
     }
