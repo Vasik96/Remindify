@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- id of the reminder a list row last faded in for (avoids re-animating on rebind) -->
+    <item name="tag_animated_item_id" type="id" />
+</resources>

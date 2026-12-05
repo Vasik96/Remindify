@@ -12,7 +12,8 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.Log;
-import android.util.SparseBooleanArray;
+import android.os.SystemClock;
+import android.view.animation.DecelerateInterpolator;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +22,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.vasik96.remindify.Categorization;
@@ -38,10 +40,15 @@ import java.util.concurrent.Executors;
 public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolder> {
     private final Context context;
     private HomeFragment homeFragment;
-    private boolean isInitialLoad = true;
-    private SparseBooleanArray animatedItems = new SparseBooleanArray();
-    private static final long ANIMATION_DELAY = 100;
-    private static final int MAX_ANIMATED_ITEMS = 5;
+    // --- appear animation ---
+    private static final long APPEAR_DURATION_IDLE = 200;   // ms, initial load / category change
+    private static final long APPEAR_DURATION_MIN = 60;     // ms, very fast flings
+    private static final long APPEAR_STAGGER = 30;          // ms between rows on initial load
+    private static final int APPEAR_MAX_STAGGERED = 6;      // rows after this appear without extra delay
+    private static final float APPEAR_OFFSET_DP = 12f;      // slide distance
+    private float scrollSpeedPx = 0f;  // smoothed |dy| per scroll event
+    private int lastScrollDir = 1;
+    private long lastScrollTime = 0L;
     private final List<ReminderItem> fullReminderList = new ArrayList<>();
     private Categorization.Category selectedCategory = Categorization.Category.CATEGORY_ALL;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -117,6 +124,75 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
 
 
 
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                if (dy == 0) return;
+                scrollSpeedPx = scrollSpeedPx * 0.6f + Math.abs(dy) * 0.4f;
+                lastScrollDir = dy > 0 ? 1 : -1;
+                lastScrollTime = SystemClock.uptimeMillis();
+            }
+
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView rv, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) scrollSpeedPx = 0f;
+            }
+        });
+    }
+
+    @Override
+    public void onViewDetachedFromWindow(@NonNull ReminderViewHolder holder) {
+        super.onViewDetachedFromWindow(holder);
+        // never leave a half-faded row behind
+        holder.itemView.animate().cancel();
+        holder.itemView.setAlpha(1f);
+        holder.itemView.setTranslationY(0f);
+    }
+
+    /**
+     * Fades a row in. While scrolling there is no delay and the faster the user scrolls,
+     * the shorter the fade; on initial load the first rows get a short stagger.
+     * Rows rebound with the same reminder are not animated again.
+     */
+    private void animateAppear(View view, String itemId, int position) {
+        if (itemId != null && itemId.equals(view.getTag(R.id.tag_animated_item_id))) {
+            return;
+        }
+        view.setTag(R.id.tag_animated_item_id, itemId);
+        view.animate().cancel();
+
+        float density = view.getResources().getDisplayMetrics().density;
+        boolean scrolling = SystemClock.uptimeMillis() - lastScrollTime < 120;
+
+        long duration;
+        long delay;
+        float offset;
+        if (scrolling) {
+            float speedDp = scrollSpeedPx / density;   // dp per frame, ~0 – 150
+            float t = Math.min(1f, speedDp / 60f);     // 0 = slow, 1 = fast fling
+            duration = (long) (APPEAR_DURATION_IDLE - t * (APPEAR_DURATION_IDLE - APPEAR_DURATION_MIN));
+            delay = 0;
+            offset = APPEAR_OFFSET_DP * density * (1f - t) * lastScrollDir;
+        } else {
+            duration = APPEAR_DURATION_IDLE;
+            delay = Math.min(position, APPEAR_MAX_STAGGERED) * APPEAR_STAGGER;
+            offset = APPEAR_OFFSET_DP * density;
+        }
+
+        view.setAlpha(0f);
+        view.setTranslationY(offset);
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(duration)
+                .setStartDelay(delay)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
     @NonNull
     @Override
     public ReminderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -132,12 +208,7 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
 
         holder.bind(item);
 
-        holder.itemView.setAlpha(0f);
-        holder.itemView.animate()
-                .alpha(1f)
-                .setDuration(300)
-                .setStartDelay(position * 50L)
-                .start();
+        animateAppear(holder.itemView, item.getId(), position);
 
         holder.itemView.findViewById(R.id.reminder_card).setOnClickListener(v -> {
             showReminderDetailsDialog(item);
