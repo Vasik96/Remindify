@@ -7,8 +7,6 @@ import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +15,7 @@ import androidx.annotation.Nullable;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -49,9 +48,10 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
     private static final String ARG_REMINDER = "reminder_json";
 
     private static final ReminderItem.IntervalUnit[] UNITS = ReminderItem.IntervalUnit.values();
-    private static final int[] UNIT_LABELS = {
-            R.string.unit_hours, R.string.unit_days, R.string.unit_weeks, R.string.unit_months, R.string.unit_years
+    private static final int[] UNIT_BUTTONS = {
+            R.id.unit_hours, R.id.unit_days, R.id.unit_weeks, R.id.unit_months, R.id.unit_years
     };
+    private static final int MAX_INTERVAL = 99;
 
     private ReminderCreationListener listener;
     private List<String> existingReminderNames;
@@ -61,16 +61,14 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
     private Integer year, month, day;       // null = not picked yet (new reminder)
     private Integer hour, minute;
     private ReminderItem.IntervalUnit customUnit = ReminderItem.IntervalUnit.DAYS;
+    private int customAmount = 2;
 
     // views
     private TextInputLayout nameLayout;
     private TextInputEditText nameInput;
     private TextView dateValue, timeValue, intervalPreview;
     private ChipGroup repeatChips;
-    private View customContainer;
-    private TextInputLayout amountLayout;
-    private TextInputEditText amountInput;
-    private AutoCompleteTextView unitInput;
+    private View customContainer, minusButton, plusButton;
     private MaterialSwitch importantSwitch;
 
     public static ReminderBottomSheetDialog newReminder() {
@@ -114,6 +112,11 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
             minute = original.getMinute();
             if (original.getReminderType() == ReminderItem.ReminderType.CUSTOM) {
                 customUnit = original.getIntervalUnit();
+                customAmount = original.getIntervalAmount();
+            } else if (original.getReminderType() == ReminderItem.ReminderType.MONTHLY_3) {
+                // "quarterly" is shown as a custom interval of 3 months
+                customUnit = ReminderItem.IntervalUnit.MONTHS;
+                customAmount = 3;
             }
         }
     }
@@ -135,9 +138,8 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
         timeValue = view.findViewById(R.id.time_value);
         repeatChips = view.findViewById(R.id.repeat_chips);
         customContainer = view.findViewById(R.id.custom_container);
-        amountLayout = view.findViewById(R.id.interval_amount_layout);
-        amountInput = view.findViewById(R.id.interval_amount_input);
-        unitInput = view.findViewById(R.id.interval_unit_input);
+        minusButton = view.findViewById(R.id.interval_minus);
+        plusButton = view.findViewById(R.id.interval_plus);
         intervalPreview = view.findViewById(R.id.interval_preview);
         importantSwitch = view.findViewById(R.id.switch_important);
 
@@ -156,18 +158,10 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
         updateDateTimeLabels();
 
         // repeat
-        setupUnitDropdown();
-        amountInput.setText(String.valueOf(
-                original != null && original.getReminderType() == ReminderItem.ReminderType.CUSTOM
-                        ? original.getIntervalAmount() : 2));
-        amountInput.addTextChangedListener(new SimpleWatcher(() -> {
-            amountLayout.setError(null);
-            updateIntervalPreview();
-        }));
+        setupCustomInterval(view);
         repeatChips.setOnCheckedStateChangeListener((group, ids) -> {
             boolean custom = group.getCheckedChipId() == R.id.chip_custom;
             customContainer.setVisibility(custom ? View.VISIBLE : View.GONE);
-            updateIntervalPreview();
         });
         repeatChips.check(chipFor(original));
 
@@ -243,35 +237,32 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
 
     // ---------------------------------------------------------------- repeat
 
-    private void setupUnitDropdown() {
-        String[] labels = new String[UNIT_LABELS.length];
-        for (int i = 0; i < labels.length; i++) labels[i] = getString(UNIT_LABELS[i]);
-        unitInput.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, labels));
-        unitInput.setText(labels[customUnit.ordinal()], false);
-        unitInput.setOnItemClickListener((parent, v, position, id) -> {
-            customUnit = UNITS[position];
+    private void setupCustomInterval(View view) {
+        MaterialButtonToggleGroup units = view.findViewById(R.id.interval_units);
+        units.check(UNIT_BUTTONS[customUnit.ordinal()]);
+        units.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            for (int i = 0; i < UNIT_BUTTONS.length; i++) {
+                if (UNIT_BUTTONS[i] == checkedId) customUnit = UNITS[i];
+            }
             updateIntervalPreview();
         });
+        minusButton.setOnClickListener(v -> changeAmount(-1));
+        plusButton.setOnClickListener(v -> changeAmount(1));
+        updateIntervalPreview();
+    }
+
+    private void changeAmount(int delta) {
+        customAmount = Math.max(1, Math.min(MAX_INTERVAL, customAmount + delta));
+        updateIntervalPreview();
     }
 
     private void updateIntervalPreview() {
-        if (customContainer.getVisibility() != View.VISIBLE) return;
-        int amount = parseAmount();
-        if (amount <= 0) {
-            intervalPreview.setText("");
-            return;
-        }
         ReminderItem tmp = new ReminderItem("", "tmp", 0, 0, 0, 0, 0, false, ReminderItem.ReminderType.CUSTOM, false);
-        tmp.setCustomInterval(amount, customUnit);
+        tmp.setCustomInterval(customAmount, customUnit);
         intervalPreview.setText(tmp.getRepeatLabel(requireContext()));
-    }
-
-    private int parseAmount() {
-        try {
-            return Integer.parseInt(Objects.requireNonNull(amountInput.getText()).toString().trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        minusButton.setEnabled(customAmount > 1);
+        plusButton.setEnabled(customAmount < MAX_INTERVAL);
     }
 
     private static int chipFor(@Nullable ReminderItem item) {
@@ -280,14 +271,9 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
             case DAILY: return R.id.chip_daily;
             case WEEKLY: return R.id.chip_weekly;
             case MONTHLY: return R.id.chip_monthly;
-            case MONTHLY_3: return R.id.chip_3months;
             case YEARLY: return R.id.chip_yearly;
-            case CUSTOM:
-                if (item.getIntervalAmount() == 2 && item.getIntervalUnit() == ReminderItem.IntervalUnit.WEEKS)
-                    return R.id.chip_2weeks;
-                if (item.getIntervalAmount() == 6 && item.getIntervalUnit() == ReminderItem.IntervalUnit.MONTHS)
-                    return R.id.chip_6months;
-                return R.id.chip_custom;
+            case MONTHLY_3:
+            case CUSTOM: return R.id.chip_custom;
             default: return R.id.chip_once;
         }
     }
@@ -307,13 +293,6 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
         }
 
         int checked = repeatChips.getCheckedChipId();
-        if (checked == R.id.chip_custom) {
-            int amount = parseAmount();
-            if (amount < 1 || amount > 999) {
-                amountLayout.setError(getString(R.string.required_field_error));
-                return;
-            }
-        }
 
         // new reminders: ask for whatever is still missing, then continue
         if (year == null) {
@@ -326,30 +305,16 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
         }
 
         ReminderItem.ReminderType type;
-        int amount = 1;
-        ReminderItem.IntervalUnit unit = ReminderItem.IntervalUnit.DAYS;
         if (checked == R.id.chip_daily) {
             type = ReminderItem.ReminderType.DAILY;
         } else if (checked == R.id.chip_weekly) {
             type = ReminderItem.ReminderType.WEEKLY;
-        } else if (checked == R.id.chip_2weeks) {
-            type = ReminderItem.ReminderType.CUSTOM;
-            amount = 2;
-            unit = ReminderItem.IntervalUnit.WEEKS;
         } else if (checked == R.id.chip_monthly) {
             type = ReminderItem.ReminderType.MONTHLY;
-        } else if (checked == R.id.chip_3months) {
-            type = ReminderItem.ReminderType.MONTHLY_3;
-        } else if (checked == R.id.chip_6months) {
-            type = ReminderItem.ReminderType.CUSTOM;
-            amount = 6;
-            unit = ReminderItem.IntervalUnit.MONTHS;
         } else if (checked == R.id.chip_yearly) {
             type = ReminderItem.ReminderType.YEARLY;
         } else if (checked == R.id.chip_custom) {
             type = ReminderItem.ReminderType.CUSTOM;
-            amount = parseAmount();
-            unit = customUnit;
         } else {
             type = ReminderItem.ReminderType.ONE_TIME;
         }
@@ -363,7 +328,7 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
                 importantSwitch.isChecked()
         );
         if (type == ReminderItem.ReminderType.CUSTOM) {
-            result.setCustomInterval(amount, unit);
+            result.setCustomInterval(customAmount, customUnit);
         }
 
         if (listener != null) {

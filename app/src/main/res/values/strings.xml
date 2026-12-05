@@ -137,10 +137,7 @@
     <string name="time_label">Time</string>
     <string name="pick_date">Pick a date</string>
     <string name="pick_time">Pick a time</string>
-    <string name="txt_every_2_weeks">Every 2 weeks</string>
-    <string name="txt_every_6_months">Every 6 months</string>
     <string name="txt_custom">Custom</string>
-    <string name="interval_hint">Every</string>
     <string name="unit_hours">Hours</string>
     <string name="unit_days">Days</string>
     <string name="unit_weeks">Weeks</string>

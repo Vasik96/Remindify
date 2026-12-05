@@ -199,12 +199,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/txt_weekly" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_2weeks"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/txt_every_2_weeks" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_monthly"
@@ -213,19 +207,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/txt_monthly" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_3months"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/txt_3months" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_6months"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/txt_every_6_months" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_yearly"
@@ -243,67 +225,131 @@
 
         </com.google.android.material.chip.ChipGroup>
 
-        <!-- Custom interval -->
-        <LinearLayout
+        <!-- Custom interval: stepper + unit, no keyboard needed -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/custom_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:padding="12dp">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/interval_amount_layout"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/interval_minus"
+                        style="?attr/materialIconButtonFilledTonalStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="−"
+                        app:icon="@drawable/ic_remove" />
+
+                    <TextView
+                        android:id="@+id/interval_preview"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/interval_plus"
+                        style="?attr/materialIconButtonFilledTonalStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="+"
+                        app:icon="@drawable/ic_add" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/interval_units"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                <Button
+                    android:id="@+id/unit_hours"
+                    style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="@string/interval_hint"
-                    app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
-                    app:boxBackgroundMode="filled">
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:maxLines="1"
+                    android:text="@string/unit_hours"
+                    android:textSize="12sp" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/interval_amount_input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:maxLength="3" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <View
-                    android:layout_width="12dp"
-                    android:layout_height="1dp" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/interval_unit_layout"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
+                <Button
+                    android:id="@+id/unit_days"
+                    style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.4"
-                    app:boxBackgroundColor="?attr/colorSurfaceContainerHighest">
+                    android:layout_weight="1"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:maxLines="1"
+                    android:text="@string/unit_days"
+                    android:textSize="12sp" />
 
-                    <AutoCompleteTextView
-                        android:id="@+id/interval_unit_input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none" />
-                </com.google.android.material.textfield.TextInputLayout>
+                <Button
+                    android:id="@+id/unit_weeks"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:maxLines="1"
+                    android:text="@string/unit_weeks"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/unit_months"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:maxLines="1"
+                    android:text="@string/unit_months"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/unit_years"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:maxLines="1"
+                    android:text="@string/unit_years"
+                    android:textSize="12sp" />
+
+                </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/interval_preview"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="6dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Important -->
         <com.google.android.material.card.MaterialCardView

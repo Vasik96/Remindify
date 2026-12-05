@@ -137,10 +137,7 @@
     <string name="time_label">Čas</string>
     <string name="pick_date">Vyberte datum</string>
     <string name="pick_time">Vyberte čas</string>
-    <string name="txt_every_2_weeks">Každé 2 týdny</string>
-    <string name="txt_every_6_months">Každých 6 měsíců</string>
     <string name="txt_custom">Vlastní</string>
-    <string name="interval_hint">Každých</string>
     <string name="unit_hours">Hodiny</string>
     <string name="unit_days">Dny</string>
     <string name="unit_weeks">Týdny</string>
