@@ -13,6 +13,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import com.google.android.material.card.MaterialCardView;
+import androidx.recyclerview.widget.LinearSmoothScroller;
 import android.content.res.ColorStateList;
 import com.google.android.material.button.MaterialButton;
 import com.vasik96.remindify.ui.ChipAnimator;
@@ -268,9 +270,26 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
     private void showFilterMenu() {
         PopupMenu popup = new PopupMenu(requireContext(), binding.filterButton);
         popup.inflate(R.menu.filter_menu);
+        // no radio buttons (they leave a wide gap); mark the active filter with a ✓ and primary text
+        int primary = MaterialColors.getColor(binding.filterButton, androidx.appcompat.R.attr.colorPrimary);
         for (int i = 0; i < FILTER_IDS.length; i++) {
-            if (FILTER_CATEGORIES[i] == currentCategory) popup.getMenu().findItem(FILTER_IDS[i]).setChecked(true);
+            MenuItem mi = popup.getMenu().findItem(FILTER_IDS[i]);
+            if (FILTER_CATEGORIES[i] == currentCategory) {
+                android.graphics.drawable.Drawable check = ContextCompat.getDrawable(requireContext(), R.drawable.ic_check);
+                if (check != null) {
+                    check = check.mutate();
+                    check.setTint(primary);
+                }
+                mi.setIcon(check);
+                android.text.SpannableString title = new android.text.SpannableString(mi.getTitle());
+                title.setSpan(new android.text.style.ForegroundColorSpan(primary), 0, title.length(), 0);
+                title.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, title.length(), 0);
+                mi.setTitle(title);
+            } else {
+                mi.setIcon(R.drawable.ic_blank);
+            }
         }
+        popup.setForceShowIcon(true);
         popup.setOnMenuItemClickListener(item -> {
             for (int i = 0; i < FILTER_IDS.length; i++) {
                 if (FILTER_IDS[i] == item.getItemId()) {
@@ -532,6 +551,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         searchResultsRecyclerView.setLayoutManager(new LinearLayoutManager(context));
 
         searchResultsAdapter = new ReminderAdapter(context);
+        searchResultsAdapter.setSearchMode(this::jumpToReminder);
         searchResultsRecyclerView.setAdapter(searchResultsAdapter);
 
         EditText searchEditText = searchView.getEditText();
@@ -566,6 +586,80 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         });
     }
 
+
+    /** Closes search and scrolls the main list to the reminder, then briefly highlights it. */
+    private void jumpToReminder(ReminderItem item) {
+        binding.searchView.hide();
+        // let the search view collapse first, then scroll
+        recyclerViewMain.postDelayed(() -> scrollToReminder(item.getId(), true), 250);
+    }
+
+    private void scrollToReminder(String reminderId, boolean retryWithAllFilter) {
+        if (binding == null) return;
+        int position = -1;
+        List<ReminderItem> current = reminderAdapter.getCurrentList();
+        for (int i = 0; i < current.size(); i++) {
+            if (current.get(i).getId().equals(reminderId)) {
+                position = i;
+                break;
+            }
+        }
+        if (position == -1) {
+            // hidden by the active filter (e.g. after a sync) -> show all and try once more
+            if (retryWithAllFilter && currentCategory != CATEGORY_ALL) {
+                applyCategory(CATEGORY_ALL);
+                recyclerViewMain.postDelayed(() -> scrollToReminder(reminderId, false), 350);
+            }
+            return;
+        }
+
+        binding.appBar.setExpanded(true, true);
+        LinearSmoothScroller scroller = new LinearSmoothScroller(requireContext()) {
+            @Override
+            protected int getVerticalSnapPreference() {
+                return SNAP_TO_START;
+            }
+        };
+        scroller.setTargetPosition(position);
+        RecyclerView.LayoutManager lm = recyclerViewMain.getLayoutManager();
+        if (lm == null) return;
+        lm.startSmoothScroll(scroller);
+
+        final int target = position;
+        recyclerViewMain.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView rv, int newState) {
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) return;
+                rv.removeOnScrollListener(this);
+                highlight(target);
+            }
+        });
+        // already visible -> no scroll happens, highlight right away
+        recyclerViewMain.postDelayed(() -> {
+            if (recyclerViewMain.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) highlight(target);
+        }, 120);
+    }
+
+    private void highlight(int position) {
+        RecyclerView.ViewHolder vh = recyclerViewMain.findViewHolderForAdapterPosition(position);
+        if (vh == null) return;
+        MaterialCardView card = vh.itemView.findViewById(R.id.reminder_card);
+        if (card == null || card.getTag(R.id.tag_highlighting) != null) return;
+        card.setTag(R.id.tag_highlighting, Boolean.TRUE);
+
+        ColorStateList oldStroke = card.getStrokeColorStateList();
+        int oldWidth = card.getStrokeWidth();
+        card.setStrokeColor(ColorStateList.valueOf(MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary)));
+        card.setStrokeWidth(Math.round(2 * getResources().getDisplayMetrics().density));
+        card.animate().scaleX(1.03f).scaleY(1.03f).setDuration(140).withEndAction(() ->
+                card.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start()).start();
+        card.postDelayed(() -> {
+            card.setStrokeColor(oldStroke);
+            card.setStrokeWidth(oldWidth);
+            card.setTag(R.id.tag_highlighting, null);
+        }, 1200);
+    }
 
     @Override
     public void onStart() {

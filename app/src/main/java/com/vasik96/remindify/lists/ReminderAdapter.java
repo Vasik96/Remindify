@@ -66,6 +66,17 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
     };
 
 
+    /** Click handler for search results; when set, rows are read-only (no edit / delete). */
+    public interface OnReminderClickListener {
+        void onReminderClick(ReminderItem item);
+    }
+
+    private OnReminderClickListener searchClickListener;
+
+    public void setSearchMode(OnReminderClickListener listener) {
+        this.searchClickListener = listener;
+    }
+
     public ReminderAdapter(Context context) {
         super(DIFF_CALLBACK);
         this.context = context;
@@ -185,8 +196,16 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
 
         animateAppear(holder.itemView, item.getId(), position);
 
+        boolean searchMode = searchClickListener != null;
+        holder.itemView.findViewById(R.id.delete_button).setVisibility(searchMode ? View.GONE : View.VISIBLE);
+        holder.itemView.findViewById(R.id.edit_button).setVisibility(searchMode ? View.GONE : View.VISIBLE);
+
         holder.itemView.findViewById(R.id.reminder_card).setOnClickListener(v -> {
-            showReminderDetailsDialog(item);
+            if (searchClickListener != null) {
+                searchClickListener.onReminderClick(item);
+            } else {
+                showReminderDetailsDialog(item);
+            }
         });
 
         holder.itemView.findViewById(R.id.delete_button).setOnClickListener(v -> {

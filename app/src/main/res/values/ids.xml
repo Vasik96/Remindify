@@ -2,4 +2,6 @@
 <resources>
     <!-- id of the reminder a list row last faded in for (avoids re-animating on rebind) -->
     <item name="tag_animated_item_id" type="id" />
+    <!-- set while a card is being highlighted after jumping from search -->
+    <item name="tag_highlighting" type="id" />
 </resources>

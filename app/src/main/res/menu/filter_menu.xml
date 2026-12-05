@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <group android:checkableBehavior="single">
+    <group>
         <item android:id="@+id/filter_all" android:title="@string/categorization_all" />
         <item android:id="@+id/filter_onetime" android:title="@string/categorization_onetime" />
         <item android:id="@+id/filter_daily" android:title="@string/categorization_daily" />
