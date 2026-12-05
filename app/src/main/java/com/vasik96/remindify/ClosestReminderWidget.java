@@ -50,8 +50,13 @@ public class ClosestReminderWidget extends AppWidgetProvider {
     private static final class WidgetColors {
         final int background, onSurface, onSurfaceVariant, accent, chip, onChip, important;
 
-        WidgetColors(Context themed) {
-            background = MaterialColors.getColor(themed, com.google.android.material.R.attr.colorSurfaceContainer, Color.WHITE);
+        WidgetColors(Context themed, boolean dark) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // same as Glance's widgetBackground, used by Google / Glance widgets
+                background = themed.getColor(dark ? android.R.color.system_accent2_800 : android.R.color.system_accent2_50);
+            } else {
+                background = MaterialColors.getColor(themed, com.google.android.material.R.attr.colorSurfaceContainer, Color.WHITE);
+            }
             onSurface = MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
             onSurfaceVariant = MaterialColors.getColor(themed, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY);
             accent = MaterialColors.getColor(themed, androidx.appcompat.R.attr.colorPrimary, Color.BLUE);
@@ -103,8 +108,8 @@ public class ClosestReminderWidget extends AppWidgetProvider {
         float transparency = sharedPreferences.getFloat(WIDGET_TRANSPARENCY, 0f);
         int bgAlpha = Math.round((1f - Math.max(0f, Math.min(1f, transparency))) * 255f);
 
-        WidgetColors light = new WidgetColors(new ContextThemeWrapper(context, R.style.Theme_Reminder_Widget_Light));
-        WidgetColors dark = new WidgetColors(new ContextThemeWrapper(context, R.style.Theme_Reminder_Widget_Dark));
+        WidgetColors light = new WidgetColors(new ContextThemeWrapper(context, R.style.Theme_Reminder_Widget_Light), false);
+        WidgetColors dark = new WidgetColors(new ContextThemeWrapper(context, R.style.Theme_Reminder_Widget_Dark), true);
 
         // For "system" on Android 12+ both variants go to the launcher, so the widget
         // follows the system theme even while the app is not running.

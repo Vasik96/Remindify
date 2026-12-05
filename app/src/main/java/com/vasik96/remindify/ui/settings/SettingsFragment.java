@@ -297,8 +297,6 @@ public class SettingsFragment extends Fragment {
         w_transparency_slider.addOnChangeListener((slider, value, fromUser) -> updateTransparencyLabel(value));
 
 
-        syncThumbIconTint(notes_auth_switch); // theming, thumb icon color
-        notes_auth_switch.setThumbIconDrawable(getThumbDrawable(notes_auth_switch.isChecked(), getContext()));
 
         authSwitchListener = (buttonView, isChecked) -> {
             notes_auth_switch.setOnCheckedChangeListener(null);
@@ -309,7 +307,6 @@ public class SettingsFragment extends Fragment {
                 public boolean onAuthenticationSucceeded() {
                     notes_auth_switch.setChecked(isChecked);
                     NotesConfig.save_auth_value(requireContext(), isChecked);
-                    notes_auth_switch.setThumbIconDrawable(getThumbDrawable(isChecked, getContext()));
 
                     notes_auth_switch.setOnCheckedChangeListener(authSwitchListener);
                     return true;
@@ -394,30 +391,6 @@ public class SettingsFragment extends Fragment {
 
         } catch (IOException e) {
             Toast.makeText(requireContext(), "Import failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        }
-    }
-
-
-
-    private Drawable getThumbDrawable(boolean isChecked, Context context) {
-        if (isChecked) {
-            return ContextCompat.getDrawable(context, R.drawable.ic_check);
-        } else {
-            return null;
-        }
-    }
-
-
-    private void syncThumbIconTint(MaterialSwitch sw) {
-        ColorStateList track = sw.getTrackTintList();
-        if (track != null) {
-            sw.setThumbIconTintList(track);
-        } else {
-            // Fallback if the track tint isn't set for some reason
-            sw.setThumbIconTintList(ColorStateList.valueOf(
-                    MaterialColors.getColor(sw, androidx.appcompat.R.attr.colorPrimary)));
-
-            Log.w("theming", "using fallback hardcoded colorPrimary instead of dynamically getting track color from switch");
         }
     }
 

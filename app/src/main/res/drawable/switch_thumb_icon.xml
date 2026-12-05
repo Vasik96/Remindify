@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Like Compose switches in other apps: check when on, close when off. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_check" android:state_checked="true" />
+    <item android:drawable="@drawable/ic_close" />
+</selector>
