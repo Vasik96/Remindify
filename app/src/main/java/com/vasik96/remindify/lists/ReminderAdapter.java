@@ -45,9 +45,7 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
     private static final long APPEAR_DURATION_MIN = 60;     // ms, very fast flings
     private static final long APPEAR_STAGGER = 30;          // ms between rows on initial load
     private static final int APPEAR_MAX_STAGGERED = 6;      // rows after this appear without extra delay
-    private static final float APPEAR_OFFSET_DP = 12f;      // slide distance
     private float scrollSpeedPx = 0f;  // smoothed |dy| per scroll event
-    private int lastScrollDir = 1;
     private long lastScrollTime = 0L;
     private final List<ReminderItem> fullReminderList = new ArrayList<>();
     private Categorization.Category selectedCategory = Categorization.Category.CATEGORY_ALL;
@@ -132,7 +130,6 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                 if (dy == 0) return;
                 scrollSpeedPx = scrollSpeedPx * 0.6f + Math.abs(dy) * 0.4f;
-                lastScrollDir = dy > 0 ? 1 : -1;
                 lastScrollTime = SystemClock.uptimeMillis();
             }
 
@@ -149,7 +146,6 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
         // never leave a half-faded row behind
         holder.itemView.animate().cancel();
         holder.itemView.setAlpha(1f);
-        holder.itemView.setTranslationY(0f);
     }
 
     /**
@@ -164,29 +160,25 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
         view.setTag(R.id.tag_animated_item_id, itemId);
         view.animate().cancel();
 
-        float density = view.getResources().getDisplayMetrics().density;
         boolean scrolling = SystemClock.uptimeMillis() - lastScrollTime < 120;
 
         long duration;
         long delay;
-        float offset;
         if (scrolling) {
+            float density = view.getResources().getDisplayMetrics().density;
             float speedDp = scrollSpeedPx / density;   // dp per frame, ~0 – 150
             float t = Math.min(1f, speedDp / 60f);     // 0 = slow, 1 = fast fling
             duration = (long) (APPEAR_DURATION_IDLE - t * (APPEAR_DURATION_IDLE - APPEAR_DURATION_MIN));
             delay = 0;
-            offset = APPEAR_OFFSET_DP * density * (1f - t) * lastScrollDir;
         } else {
             duration = APPEAR_DURATION_IDLE;
             delay = Math.min(position, APPEAR_MAX_STAGGERED) * APPEAR_STAGGER;
-            offset = APPEAR_OFFSET_DP * density;
         }
 
+        // fade only: moving rows would make the gaps between cards uneven while scrolling
         view.setAlpha(0f);
-        view.setTranslationY(offset);
         view.animate()
                 .alpha(1f)
-                .translationY(0f)
                 .setDuration(duration)
                 .setStartDelay(delay)
                 .setInterpolator(new DecelerateInterpolator())
