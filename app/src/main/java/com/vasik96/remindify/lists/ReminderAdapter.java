@@ -362,10 +362,13 @@ public class ReminderAdapter extends ListAdapter<ReminderItem, ReminderViewHolde
 
     private void sortReminders(List<ReminderItem> listToSort) {
         executor.submit(() -> {
+            // upcoming first, nearest on top; finished ones at the end, most recent first
             listToSort.sort((item1, item2) -> {
                 boolean isDone1 = item1.isDelivered() || isTimePassed(item1);
                 boolean isDone2 = item2.isDelivered() || isTimePassed(item2);
                 if (isDone1 != isDone2) return isDone1 ? 1 : -1;
+                int byTime = Long.compare(item1.getTimeMillis(), item2.getTimeMillis());
+                if (byTime != 0) return isDone1 ? -byTime : byTime;
                 return item1.getName().compareToIgnoreCase(item2.getName());
             });
             sumbitList_handler.post(() -> submitList(listToSort));

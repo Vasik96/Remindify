@@ -37,79 +37,45 @@
                 app:title="@string/title_home" />
 
 
-            <com.google.android.material.search.SearchBar
-                android:id="@+id/search_bar"
+            <!-- search + filter on one row -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/searchbar_hint" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <HorizontalScrollView
-                android:id="@+id/categories_scView"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                <com.google.android.material.search.SearchBar
+                    android:id="@+id/search_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="0dp"
+                    android:hint="@string/searchbar_hint" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/categories_chipgroup"
+                <Button
+                    android:id="@+id/filter_button"
+                    style="?attr/materialIconButtonFilledTonalStyle"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="16dp"
+                    android:contentDescription="@string/filter_title"
+                    android:tooltipText="@string/filter_title"
+                    app:icon="@drawable/ic_filter" />
+            </LinearLayout>
+
+            <!-- shown only while a filter is active; tap ✕ to clear -->
+            <com.google.android.material.chip.Chip
+                android:id="@+id/active_filter_chip"
+                style="@style/Widget.Material3.Chip.Input"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:singleSelection="true"
-                app:singleLine="true"
-                app:selectionRequired="true" >
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_all"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_all"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_onetime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_onetime"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_daily"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_daily"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_weekly"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_weekly"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_monthly"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_monthly"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_3months"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_3months"/>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/categorization_yearly"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:text="@string/categorization_yearly"/>
-
-
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+                android:layout_marginStart="16dp"
+                android:layout_marginBottom="4dp"
+                android:checkable="false"
+                android:visibility="gone"
+                app:chipIcon="@drawable/ic_filter"
+                app:chipIconVisible="true"
+                app:closeIconVisible="true" />
 
 
 

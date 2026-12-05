@@ -71,6 +71,14 @@ public class ReminderItem {
         }
     }
 
+    /** Scheduled time of this reminder in epoch millis. */
+    public long getTimeMillis() {
+        Calendar c = Calendar.getInstance();
+        c.set(year, month, day, hour, minute, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
     public boolean isRepeating() {
         return type != null && type != ReminderType.ONE_TIME;
     }

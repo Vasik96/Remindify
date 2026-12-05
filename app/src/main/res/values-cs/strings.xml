@@ -174,4 +174,5 @@
         <item quantity="many">Každých %d let</item>
         <item quantity="other">Každých %d let</item>
     </plurals>
+    <string name="filter_title">Filtr</string>
 </resources>

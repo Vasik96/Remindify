@@ -292,6 +292,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:maxLines="1"
+                    android:textColor="@color/toggle_button_text"
+                    app:backgroundTint="@color/toggle_button_bg"
                     android:text="@string/unit_hours"
                     android:textSize="12sp" />
 
@@ -305,6 +307,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:maxLines="1"
+                    android:textColor="@color/toggle_button_text"
+                    app:backgroundTint="@color/toggle_button_bg"
                     android:text="@string/unit_days"
                     android:textSize="12sp" />
 
@@ -318,6 +322,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:maxLines="1"
+                    android:textColor="@color/toggle_button_text"
+                    app:backgroundTint="@color/toggle_button_bg"
                     android:text="@string/unit_weeks"
                     android:textSize="12sp" />
 
@@ -331,6 +337,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:maxLines="1"
+                    android:textColor="@color/toggle_button_text"
+                    app:backgroundTint="@color/toggle_button_bg"
                     android:text="@string/unit_months"
                     android:textSize="12sp" />
 
@@ -344,6 +352,8 @@
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:maxLines="1"
+                    android:textColor="@color/toggle_button_text"
+                    app:backgroundTint="@color/toggle_button_bg"
                     android:text="@string/unit_years"
                     android:textSize="12sp" />
 

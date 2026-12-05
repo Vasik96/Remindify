@@ -164,4 +164,5 @@
         <item quantity="one">Every year</item>
         <item quantity="other">Every %d years</item>
     </plurals>
+    <string name="filter_title">Filter</string>
 </resources>

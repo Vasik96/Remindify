@@ -164,6 +164,7 @@ public class ReminderBottomSheetDialog extends BottomSheetDialogFragment {
             customContainer.setVisibility(custom ? View.VISIBLE : View.GONE);
         });
         repeatChips.check(chipFor(original));
+        com.vasik96.remindify.ui.ChipAnimator.attach(repeatChips);
 
         view.findViewById(R.id.important_card).setOnClickListener(v -> importantSwitch.toggle());
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/filter_all" android:title="@string/categorization_all" />
+        <item android:id="@+id/filter_onetime" android:title="@string/categorization_onetime" />
+        <item android:id="@+id/filter_daily" android:title="@string/categorization_daily" />
+        <item android:id="@+id/filter_weekly" android:title="@string/categorization_weekly" />
+        <item android:id="@+id/filter_monthly" android:title="@string/categorization_monthly" />
+        <item android:id="@+id/filter_3months" android:title="@string/categorization_3months" />
+        <item android:id="@+id/filter_yearly" android:title="@string/categorization_yearly" />
+    </group>
+</menu>

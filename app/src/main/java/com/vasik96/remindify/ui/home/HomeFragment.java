@@ -13,10 +13,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
-import com.google.android.material.snackbar.Snackbar;
+import android.content.res.ColorStateList;
+import com.google.android.material.button.MaterialButton;
+import com.vasik96.remindify.ui.ChipAnimator;
+import com.google.android.material.color.MaterialColors;
+import androidx.appcompat.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -79,7 +81,8 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
     private ReminderAdapter searchResultsAdapter;
     private RecyclerView recyclerViewMain;
     private CircularProgressIndicator loadingIndicator;
-    private ChipGroup chipGroup;
+    private Chip activeFilterChip;
+    private Categorization.Category currentCategory = CATEGORY_ALL;
 
 
     private static final String PREFS = "drive_prefs";
@@ -106,7 +109,10 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         recyclerViewMain = binding.recyclerView;
 
         loadingIndicator = binding.loadingIndicator;
-        chipGroup = binding.categoriesChipgroup;
+        activeFilterChip = binding.activeFilterChip;
+        activeFilterChip.setOnCloseIconClickListener(v -> applyCategory(CATEGORY_ALL));
+        activeFilterChip.setOnClickListener(v -> showFilterMenu());
+        binding.filterButton.setOnClickListener(v -> showFilterMenu());
 
         setupRecyclerView();
         setupSearchView();
@@ -116,29 +122,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
         addReminderButton.setOnClickListener(v -> openReminderDialog());
 
-        chipGroup.setVisibility(View.GONE);
         loadingIndicator.setVisibility(View.VISIBLE);
-
-        ChipGroup chipGroup = root.findViewById(R.id.categories_chipgroup);
-
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            for (int i = 0; i < chipGroup.getChildCount(); i++) {
-                Chip chip = (Chip) chipGroup.getChildAt(i);
-                if (checkedIds.contains(chip.getId())) {
-                    chip.setChipIcon(ContextCompat.getDrawable(context, R.drawable.ic_check));
-                } else {
-                    chip.setChipIcon(null);
-                }
-            }
-
-            int checkedId = checkedIds.get(0);
-            Categorization.Category selectedCategory = getCategoryFromChipId(checkedId);
-
-            if (selectedCategory != null) {
-                reminderAdapter.setSelectedCategory(selectedCategory);
-            }
-            reloadRecyclerView(selectedCategory);
-        });
 
         MaterialToolbar toolbar = binding.toolbar;
         toolbar.setOnMenuItemClickListener(new Toolbar.OnMenuItemClickListener() {
@@ -266,23 +250,60 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         }
     }
 
-    private Categorization.Category getCategoryFromChipId(int chipId) {
-        if (chipId == R.id.categorization_all) {
-            return CATEGORY_ALL;
-        } else if (chipId == R.id.categorization_daily) {
-            return Categorization.Category.CATEGORY_DAILY;
-        } else if (chipId == R.id.categorization_weekly) {
-            return Categorization.Category.CATEGORY_WEEKLY;
-        } else if (chipId == R.id.categorization_monthly) {
-            return Categorization.Category.CATEGORY_MONTHLY;
-        } else if (chipId == R.id.categorization_3months) {
-            return Categorization.Category.CATEGORY_QUARTERLY;
-        } else if (chipId == R.id.categorization_yearly) {
-            return Categorization.Category.CATEGORY_YEARLY;
-        } else if (chipId == R.id.categorization_onetime) {
-            return Categorization.Category.CATEGORY_ONETIME;
+    private static final int[] FILTER_IDS = {
+            R.id.filter_all, R.id.filter_onetime, R.id.filter_daily, R.id.filter_weekly,
+            R.id.filter_monthly, R.id.filter_3months, R.id.filter_yearly
+    };
+    private static final Categorization.Category[] FILTER_CATEGORIES = {
+            CATEGORY_ALL, Categorization.Category.CATEGORY_ONETIME, Categorization.Category.CATEGORY_DAILY,
+            Categorization.Category.CATEGORY_WEEKLY, Categorization.Category.CATEGORY_MONTHLY,
+            Categorization.Category.CATEGORY_QUARTERLY, Categorization.Category.CATEGORY_YEARLY
+    };
+    private static final int[] FILTER_LABELS = {
+            R.string.categorization_all, R.string.categorization_onetime, R.string.categorization_daily,
+            R.string.categorization_weekly, R.string.categorization_monthly, R.string.categorization_3months,
+            R.string.categorization_yearly
+    };
+
+    private void showFilterMenu() {
+        PopupMenu popup = new PopupMenu(requireContext(), binding.filterButton);
+        popup.inflate(R.menu.filter_menu);
+        for (int i = 0; i < FILTER_IDS.length; i++) {
+            if (FILTER_CATEGORIES[i] == currentCategory) popup.getMenu().findItem(FILTER_IDS[i]).setChecked(true);
         }
-        return null;
+        popup.setOnMenuItemClickListener(item -> {
+            for (int i = 0; i < FILTER_IDS.length; i++) {
+                if (FILTER_IDS[i] == item.getItemId()) {
+                    applyCategory(FILTER_CATEGORIES[i]);
+                    return true;
+                }
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    private void applyCategory(Categorization.Category category) {
+        currentCategory = category;
+        reminderAdapter.setSelectedCategory(category);
+        reloadRecyclerViewNow(category);
+
+        boolean active = category != CATEGORY_ALL;
+        if (active) {
+            for (int i = 0; i < FILTER_CATEGORIES.length; i++) {
+                if (FILTER_CATEGORIES[i] == category) activeFilterChip.setText(FILTER_LABELS[i]);
+            }
+        }
+        ChipAnimator.animateVisibility(activeFilterChip, active);
+
+        // filled primary button while a filter is on, tonal otherwise
+        MaterialButton filterButton = (MaterialButton) binding.filterButton;
+        int bg = MaterialColors.getColor(filterButton, active
+                ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorSecondaryContainer);
+        int fg = MaterialColors.getColor(filterButton, active
+                ? com.google.android.material.R.attr.colorOnPrimary : com.google.android.material.R.attr.colorOnSecondaryContainer);
+        filterButton.setBackgroundTintList(ColorStateList.valueOf(bg));
+        filterButton.setIconTint(ColorStateList.valueOf(fg));
     }
 
 
@@ -298,7 +319,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
             }
         }
         saveReminderDetails(reminder, isEditing);
-        showSavedSnackbar(isEditing);
+        showSavedToast(isEditing);
     }
 
     private void setupRecyclerView() {
@@ -396,22 +417,10 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         sheet.show(getParentFragmentManager(), "ReminderBottomSheetDialog");
     }
 
-    private void showSavedSnackbar(boolean edited) {
-        if (getView() == null) return;
-        LinearLayout snackbarLayout = (LinearLayout) LayoutInflater.from(requireContext())
-                .inflate(R.layout.snackbar_layout, null);
-        TextView snackbarMessage = snackbarLayout.findViewById(R.id.snackbar_message);
-        ImageView snackbarClose = snackbarLayout.findViewById(R.id.snackbar_close);
-        snackbarMessage.setText(edited ? R.string.snackbar_reminder_edited : R.string.snackbar_reminder_scheduled);
-
-        Snackbar snackbar = Snackbar.make(requireView(), "", Snackbar.LENGTH_SHORT);
-        View snackbarView = snackbar.getView();
-        if (snackbarView instanceof ViewGroup) {
-            ((ViewGroup) snackbarView).removeAllViews();
-            ((ViewGroup) snackbarView).addView(snackbarLayout);
-        }
-        snackbarClose.setOnClickListener(v -> snackbar.dismiss());
-        snackbar.show();
+    private void showSavedToast(boolean edited) {
+        Toast.makeText(requireContext(),
+                edited ? R.string.snackbar_reminder_edited : R.string.snackbar_reminder_scheduled,
+                LENGTH_SHORT).show();
     }
 
 
@@ -508,7 +517,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         }
 
 
-        reloadRecyclerViewNow(CATEGORY_ALL);
+        reloadRecyclerViewNow(currentCategory);
 
         // update widget
         ClosestReminderWidget.updateWidgetDetails(context);
@@ -563,7 +572,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
         super.onStart();
         FirestoreSyncManager.setChangeListener(() -> {
             if (isAdded() && binding != null) {
-                reloadRecyclerView(getCategoryFromChipId(chipGroup.getCheckedChipId()));
+                reloadRecyclerView(currentCategory);
             }
         });
     }
@@ -631,7 +640,6 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
                     }
 
                     loadingIndicator.setVisibility(View.GONE);
-                    chipGroup.setVisibility(View.VISIBLE);
                 });
 
                 executor.shutdown();
@@ -698,8 +706,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
                     FileHandling.deleteEntryById(context, reminderId);
                     Toast.makeText(context, "Reminder deleted", LENGTH_SHORT).show();
-                    loadRemindersNoDelay(CATEGORY_ALL);
-                    select_ALLcategory();
+                    reloadRecyclerViewNow(currentCategory);
                 })
                 .setNegativeButton(R.string.cancel_txt, null)
                 .show();
@@ -708,12 +715,7 @@ public class HomeFragment extends Fragment implements ReminderBottomSheetDialog.
 
 
     private void select_ALLcategory() {
-        Chip allChip = root.findViewById(R.id.categorization_all);
-        allChip.setChipIcon(ContextCompat.getDrawable(context, R.drawable.ic_check));
-        allChip.setChecked(true);
-
-        reminderAdapter.setSelectedCategory(CATEGORY_ALL);
-        reloadRecyclerView(CATEGORY_ALL);
+        applyCategory(CATEGORY_ALL);
     }
 
 

@@ -85,4 +85,10 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
+    <!-- Rounded popup menus (filter menu etc.) -->
+    <style name="Reminder.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/popup_menu_bg</item>
+        <item name="android:popupElevation">6dp</item>
+    </style>
+
 </resources>
